@@ -41,7 +41,7 @@ function CopyButton({ text, className }: { text: string; className?: string }) {
   );
 }
 
-const TABS = ["Markdown", "HTML", "Link"] as const;
+const TABS = ["Markdown", "HTML", "Link", "Agent"] as const;
 
 function useNarrow() {
   const [narrow, setNarrow] = useState(false);
@@ -70,13 +70,14 @@ export function Hero({ origin, demoRepo }: { origin: string; demoRepo: string })
     Markdown: `[![Run on boat](${badge})](${runUrl})`,
     HTML: `<a href="${runUrl}"><img src="${badge}" alt="Run on boat" height="32"></a>`,
     Link: runUrl,
+    Agent: `Add a Run on boat button to this repo's README. Follow ${origin}/skill.md`,
   } as const;
 
   return (
     <>
       <section className="relative isolate overflow-hidden">
         {/* On a phone the boat heads steeply up so its wake fans into the water below. */}
-        <Wake boat={boat} clear={text} heading={narrow ? 0.55 : 0.3} reach={narrow ? 1.2 : 0.6} wavelength={narrow ? 15 : 19} className="-z-10" />
+        <Wake boat={boat} clear={text} heading={narrow ? 0.55 : 0.3} reach={narrow ? 1.2 : 0.6} wavelength={narrow ? 15 : 19} interactive className="-z-10" />
         <div className="mx-auto grid max-w-6xl gap-y-14 px-6 pt-14 pb-64 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:pt-20 md:pb-[22rem]">
           <div ref={text} className="max-w-[36rem]">
             <h1 className="text-[clamp(2.75rem,7vw,4.75rem)] leading-[0.96] font-semibold tracking-[-0.04em] text-balance">
@@ -136,7 +137,12 @@ export function Hero({ origin, demoRepo }: { origin: string; demoRepo: string })
           <div>
             <h2 className="text-3xl font-semibold tracking-[-0.03em]">Your button</h2>
             <p className="mt-3 max-w-sm leading-relaxed text-muted-foreground">
-              {parsed ? (
+              {tab === "Agent" ? (
+                <>
+                  Or let a coding agent do it. It reads your repo, adds the button, and adds a{" "}
+                  <span className="font-mono text-[0.92em] text-foreground">.run-on-boat.json</span> only if the repo needs one.
+                </>
+              ) : parsed ? (
                 <>
                   For <span className="font-mono text-[0.92em] text-foreground">{parsed.slug}</span>
                   {parsed.ref ? (

@@ -192,8 +192,8 @@ export default function LaunchView({ id }: { id: string }) {
 
       <section className="border-t">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:py-20">
-          <figure className="dark min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground">
-            <div className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
+          <figure className="min-w-0 overflow-hidden rounded-xl border bg-card text-card-foreground">
+            <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
               <span className="font-mono text-xs text-muted-foreground">~/.run-on-boat/log.txt</span>
               {s.start && <span className="truncate font-mono text-xs text-muted-foreground">{s.start}</span>}
             </div>
@@ -203,9 +203,28 @@ export default function LaunchView({ id }: { id: string }) {
                 const el = e.currentTarget;
                 stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
               }}
-              className="h-[360px] overflow-auto px-4 py-4 font-mono text-[12.5px] leading-[1.7] break-words whitespace-pre-wrap text-foreground/85"
+              className="h-[360px] overflow-auto bg-muted/40 px-5 py-4 font-mono text-[12.5px] leading-[1.75] break-words whitespace-pre-wrap text-foreground/85 [scrollbar-width:thin] dark:bg-background/40"
             >
-              {s.log ? stripAnsi(s.log) : "Waiting for the sandbox…"}
+              {s.log ? (
+                stripAnsi(s.log)
+                  .split("\n")
+                  .map((line, i) => (
+                    <div
+                      key={i}
+                      className={
+                        line.startsWith("==> ")
+                          ? "font-medium text-primary"
+                          : line.startsWith("$ ")
+                            ? "text-foreground"
+                            : undefined
+                      }
+                    >
+                      {line || "\u00a0"}
+                    </div>
+                  ))
+              ) : (
+                <span className="text-muted-foreground">Waiting for the sandbox…</span>
+              )}
             </pre>
           </figure>
 

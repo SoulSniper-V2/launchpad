@@ -12,6 +12,8 @@ A "Deploy to Vercel"-style button for GitHub READMEs. Whoever clicks it signs in
 
 Add `&ref=branch-or-tag` to pin a branch, tag or commit.
 
+**Or ask a coding agent:** paste `Add a Run on boat button to this repo's README. Follow https://run-on-boat.vercel.app/skill.md` into Claude Code, Codex or boat's own agent. [skill.md](public/skill.md) tells it how to add the button and check the repo will start.
+
 ## What happens when someone clicks it
 
 1. `/run?repo=owner/name` shows the repo and a **Sign in with boat** button (OAuth 2 with PKCE).

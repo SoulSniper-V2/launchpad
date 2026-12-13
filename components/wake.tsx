@@ -24,6 +24,16 @@ float wakeBoxDist(vec2 uv, vec2 res, vec4 box, float radius) {
   return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - radius;
 }
 
+// A ring spreading from where the pointer touched the water.
+// r = (x, y, age in seconds, strength), x and y in uv.
+float wakeRipple(vec2 uv, vec2 res, vec4 r) {
+  if (r.w <= 0.0) return 0.0;
+  float d = length((uv - r.xy) * res);
+  float front = 4.0 + r.z * 30.0;
+  float band = smoothstep(front - 26.0, front - 4.0, d) * (1.0 - smoothstep(front - 1.0, front + 1.0, d));
+  return wakeLine((front - d) / 7.0, 7.0, 1.4) * band * r.w * exp(-r.z * 1.4);
+}
+
 float field(vec2 uv, vec2 res, float t) {
   vec2 px = uv * res;
   vec2 dir = vec2(cos(wakeHeading), sin(wakeHeading));
@@ -72,7 +82,9 @@ float field(vec2 uv, vec2 res, float t) {
     wake *= mix(0.5, 1.0, reach) * smoothstep(0.0, 0.35, reach);
   }
 
-  float tone = max(water, wake * wakeIntensity);
+  float touch = max(max(wakeRipple(uv, res, wakeR0), wakeRipple(uv, res, wakeR1)),
+                   max(max(wakeRipple(uv, res, wakeR2), wakeRipple(uv, res, wakeR3)), wakeRipple(uv, res, wakeR4)));
+  float tone = max(max(water, wake * wakeIntensity), touch * 0.85);
 
   // Calm water under the text and under the boat itself.
   float clearText = smoothstep(0.0, wakeFeather, wakeBoxDist(uv, res, wakeClear, 6.0));
@@ -162,7 +174,72 @@ export type WakeProps = Omit<DitherShaderProps, "field" | "colorField" | "unifor
   pad?: number;
   /** How far in from the top and bottom the field fades, 0 to 0.5. Default 0.16. */
   edge?: number;
+  /** Rings spread on the water where the pointer moves or taps. */
+  interactive?: boolean;
 };
+
+const RIPPLES = 5;
+const RIPPLE_LIFE = 2.6;
+type Ripple = [number, number, number, number];
+
+/**
+ * Pointer ripples. The rings live in arrays that are handed to the shader
+ * once and then changed in place every frame, so the page never re-renders
+ * for them.
+ */
+function useRipples(root: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  const rings = useRef<Ripple[]>(Array.from({ length: RIPPLES }, () => [0, 0, 0, 0] as Ripple));
+  useEffect(() => {
+    const host = root.current;
+    if (!enabled || !host || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const born = new Float64Array(RIPPLES);
+    let next = 0;
+    let frame = 0;
+    let last = { x: -1e4, y: -1e4, at: 0 };
+
+    const tick = () => {
+      const now = performance.now();
+      let alive = false;
+      rings.current.forEach((r, i) => {
+        if (r[3] <= 0) return;
+        r[2] = (now - born[i]) / 1000;
+        if (r[2] > RIPPLE_LIFE) r[3] = 0;
+        else alive = true;
+      });
+      frame = alive ? requestAnimationFrame(tick) : 0;
+    };
+    const spawn = (x: number, y: number, strength: number) => {
+      const s = host.getBoundingClientRect();
+      if (x < s.left || x > s.right || y < s.top || y > s.bottom) return;
+      const r = rings.current[next];
+      r[0] = (x - s.left) / s.width;
+      r[1] = 1 - (y - s.top) / s.height;
+      r[2] = 0;
+      r[3] = strength;
+      born[next] = performance.now();
+      next = (next + 1) % RIPPLES;
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const move = (e: PointerEvent) => {
+      const now = performance.now();
+      if (Math.hypot(e.clientX - last.x, e.clientY - last.y) < 70 || now - last.at < 140) return;
+      last = { x: e.clientX, y: e.clientY, at: now };
+      spawn(e.clientX, e.clientY, 0.55);
+    };
+    const down = (e: PointerEvent) => {
+      last = { x: e.clientX, y: e.clientY, at: performance.now() };
+      spawn(e.clientX, e.clientY, 1);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerdown", down, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", down);
+      cancelAnimationFrame(frame);
+    };
+  }, [root, enabled]);
+  return rings.current;
+}
 
 export function Wake({
   boat,
@@ -176,11 +253,13 @@ export function Wake({
   edge = 0.16,
   palette = ["--dither-paper", "--wake-tint", "--dither-ink"],
   matrix = "bayer4",
+  interactive = false,
   className,
   ...props
 }: WakeProps) {
   const root = useRef<HTMLDivElement>(null);
   const m = useMeasure(root, boat, clear, heading, pad);
+  const rings = useRipples(root, interactive);
   return (
     <div ref={root} aria-hidden className={cn("pointer-events-none absolute inset-0", className)}>
       <DitherShader
@@ -202,6 +281,11 @@ export function Wake({
           wakeIntensity: intensity,
           wakeFeather: 10,
           wakeEdge: edge,
+          wakeR0: rings[0],
+          wakeR1: rings[1],
+          wakeR2: rings[2],
+          wakeR3: rings[3],
+          wakeR4: rings[4],
         }}
         fallback={
           <div
