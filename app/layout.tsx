@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Schibsted_Grotesk } from "next/font/google";
 
 import "./globals.css";
 import { Logo } from "@/components/logo";
@@ -7,7 +7,7 @@ import { THEME_SCRIPT, ThemeToggle } from "@/components/theme-toggle";
 import { appUrl } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-sans", adjustFontFallback: true });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfaf6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d1226" },
+    { media: "(prefers-color-scheme: light)", color: "#fdfdfd" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
 };
 
@@ -42,8 +42,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
             <Logo />
             <nav className="flex items-center gap-1 text-sm">
-              <a className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block" href="/#how">
-                How it works
+              <a className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block" href="/#runs">
+                What it runs
+              </a>
+              <a className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block" href="/#access">
+                Permissions
               </a>
               <a className="rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground" href="https://github.com/SoulSniper-V2/run-on-boat">
                 GitHub

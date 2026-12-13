@@ -19,11 +19,14 @@ export function Sail({ size = 12, className }: { size?: number; className?: stri
 
 export function Logo() {
   return (
-    <a href="/" className="group flex items-center gap-2.5 font-semibold tracking-tight text-foreground">
-      <span className="grid size-7 place-items-center rounded-[6px] bg-primary text-primary-foreground">
-        <Sail size={8} />
+    <a href="/" className="group flex items-center gap-2.5 font-medium tracking-[-0.01em] text-foreground">
+      <span className="logo-mark grid size-7 place-items-center overflow-hidden rounded-[7px] bg-primary text-primary-foreground">
+        {/* The boat rocks when you touch it. */}
+        <span className="block origin-bottom transition-transform duration-500 ease-[cubic-bezier(.33,0,.2,1)] group-hover:animate-[rock_640ms_cubic-bezier(.33,0,.2,1)] motion-reduce:group-hover:animate-none">
+          <Sail size={8} />
+        </span>
       </span>
-      <span className="text-[15px]">Run on boat</span>
+      <span className="logo-word text-[15px]">Run on boat</span>
     </a>
   );
 }

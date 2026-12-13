@@ -89,8 +89,9 @@ float field(vec2 uv, vec2 res, float t) {
   float tone = max(max(water, wake * wakeIntensity), touch * 0.85);
 
   // Calm water under the text and under the boat itself.
-  float clearText = smoothstep(0.0, wakeFeather, wakeBoxDist(uv, res, wakeClear, 6.0));
-  float clearBoat = smoothstep(0.0, 3.0, wakeBoxDist(uv, res, wakeHull, 4.0));
+  float clearText = smoothstep(0.0, wakeFeather, wakeBoxDist(uv, res, wakeClear, 6.0))
+                  * smoothstep(0.0, wakeFeather * 1.4, wakeBoxDist(uv, res, wakeClear2, 16.0));
+  float clearBoat = smoothstep(0.0, 6.0, wakeBoxDist(uv, res, wakeHull, 6.0));
   tone *= clearText * clearBoat;
 
   // Fade out at the top and bottom so the sections around start clean.
@@ -102,17 +103,18 @@ float field(vec2 uv, vec2 res, float t) {
 type Vec4 = readonly [number, number, number, number];
 const NONE: Vec4 = [-10, -10, 0, 0];
 
-type Measured = { boat: Vec4; hull: Vec4; clear: Vec4 };
+type Measured = { boat: Vec4; hull: Vec4; clear: Vec4; clear2: Vec4 };
 
 /** Measures the boat and the text block relative to the wake's own box. */
 function useMeasure(
   root: React.RefObject<HTMLElement | null>,
   boat: React.RefObject<HTMLElement | null>,
   clear: React.RefObject<HTMLElement | null> | undefined,
+  clear2: React.RefObject<HTMLElement | null> | undefined,
   heading: number,
   pad: number,
 ): Measured {
-  const [m, setM] = useState<Measured>({ boat: NONE, hull: NONE, clear: NONE });
+  const [m, setM] = useState<Measured>({ boat: NONE, hull: NONE, clear: NONE, clear2: NONE });
   useEffect(() => {
     const host = root.current;
     if (!host) return;
@@ -129,24 +131,26 @@ function useMeasure(
           (r.height / 2 + p) / s.height,
         ];
       };
-      const hull = box(boat.current, 2);
+      const hull = box(boat.current, 6);
       let boatVec: Vec4 = NONE;
       if (boat.current) {
         const r = boat.current.getBoundingClientRect();
         const cx = r.left - s.left + r.width / 2;
         const cy = r.top - s.top + r.height / 2;
-        // The hull is drawn level, so the stern is the middle of its back edge.
-        const sx = cx - r.width / 2 + Math.min(8, r.width * 0.05);
-        const sy = cy;
+        // The hull is drawn level, so the stern is the middle of its back
+        // edge: the left edge heading right, the right edge heading left.
+        const sx = cx - Math.sign(Math.cos(heading) || 1) * (r.width / 2 - Math.min(8, r.width * 0.05));
+        const sy = cy + Math.sin(heading) * (r.height / 2) * 0.6;
         boatVec = [sx / s.width, 1 - sy / s.height, 0, r.height / 2 / s.height];
       }
-      setM({ boat: boatVec, hull, clear: box(clear?.current, pad) });
+      setM({ boat: boatVec, hull, clear: box(clear?.current, pad), clear2: box(clear2?.current, 14) });
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(host);
     if (boat.current) ro.observe(boat.current);
     if (clear?.current) ro.observe(clear.current);
+    if (clear2?.current) ro.observe(clear2.current);
     document.fonts?.ready.then(measure).catch(() => {});
     window.addEventListener("resize", measure);
     document.addEventListener("animationend", measure);
@@ -155,7 +159,7 @@ function useMeasure(
       window.removeEventListener("resize", measure);
       document.removeEventListener("animationend", measure);
     };
-  }, [root, boat, clear, heading, pad]);
+  }, [root, boat, clear, clear2, heading, pad]);
   return m;
 }
 
@@ -190,6 +194,8 @@ export type WakeProps = Omit<DitherShaderProps, "field" | "colorField" | "unifor
   boat: React.RefObject<HTMLElement | null>;
   /** A block of text to keep calm water under. */
   clear?: React.RefObject<HTMLElement | null>;
+  /** Something floating on the water, like a window; the wake goes round it. */
+  clear2?: React.RefObject<HTMLElement | null>;
   /** Direction of travel in radians, 0 = right, positive = up. Default 0.16. */
   heading?: number;
   /** Wavelength of the transverse crests, in cells. Default 19. */
@@ -276,6 +282,7 @@ function useRipples(root: React.RefObject<HTMLElement | null>, enabled: boolean)
 export function Wake({
   boat,
   clear,
+  clear2,
   heading = 0.16,
   wavelength = 19,
   reach = 0.55,
@@ -291,7 +298,7 @@ export function Wake({
   ...props
 }: WakeProps) {
   const root = useRef<HTMLDivElement>(null);
-  const m = useMeasure(root, boat, clear, heading, pad);
+  const m = useMeasure(root, boat, clear, clear2, heading, pad);
   const rings = useRipples(root, interactive);
   const grow = useLaunch(launch);
   return (
@@ -308,6 +315,7 @@ export function Wake({
           wakeBoat: m.boat,
           wakeHull: m.hull,
           wakeClear: m.clear,
+          wakeClear2: m.clear2,
           wakeHeading: heading,
           wakeLambda: wavelength,
           wakeReach: reach,
