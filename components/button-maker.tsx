@@ -62,25 +62,32 @@ export function ButtonMaker({ origin }: { origin: string }) {
   return (
     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* The README, as it will look with the button in it. */}
-      <div className="relative grid place-items-center rounded-3xl bg-muted p-6 md:p-10 dark:bg-card">
-        <div className="w-full max-w-md rounded-2xl border bg-background px-6 pt-5 pb-7 shadow-[0_24px_48px_-28px_rgb(0_0_0/0.25)]">
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="relative min-w-0 overflow-hidden rounded-3xl bg-[oklch(0.955_0.006_266)] px-5 pt-6 md:px-10 md:pt-10 dark:bg-card">
+        <div className="rounded-t-2xl border border-b-0 bg-background shadow-[0_30px_60px_-30px_rgb(10_20_60/0.35)]">
+          <div className="flex items-center gap-2 border-b px-5 py-3 text-sm text-muted-foreground">
             <img src={`https://avatars.githubusercontent.com/${owner}?s=40`} alt="" width={20} height={20} className="size-5 rounded-full bg-muted" />
             <span className="truncate">
-              {owner} / <span className="text-foreground">{name}</span>
+              {owner} / <span className="font-medium text-foreground">{name}</span>
             </span>
-          </p>
-          <p className="mt-5 border-b pb-2 text-[26px] leading-tight font-medium tracking-[-0.02em] break-words">
-            {parsed ? name : "Run on boat demo"}
-          </p>
-          <a href={runUrl.replace(origin, "")} className="mt-4 inline-block transition-[scale] duration-150 active:scale-[0.97]">
-            <img src="/badge.svg" alt="Run on boat" width={140} height={32} className="h-8" />
-          </a>
-          {!parsed && (
-            <p className="mt-4 leading-relaxed text-muted-foreground">
-              The smallest app for trying the button: a zero-dependency Node web server that prints where it runs.
+            <span className="ml-auto shrink-0">README.md</span>
+          </div>
+          <div className="px-6 pt-6 pb-9 md:px-8">
+            <p className="border-b pb-2.5 text-[28px] leading-tight font-semibold tracking-[-0.015em] break-words">
+              {parsed ? name : "run-on-boat-demo"}
             </p>
-          )}
+            <a href={runUrl.replace(origin, "")} className="mt-4 inline-block transition-[scale] duration-150 active:scale-[0.97]">
+              <img src="/badge.svg" alt="Run on boat" width={140} height={32} className="h-8" />
+            </a>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
+              {parsed
+                ? "Click the button to run this repo in a sandbox on your own boat account. It's live in about a minute."
+                : "The smallest app for trying the button: a zero-dependency Node web server that prints where it runs."}
+            </p>
+            <p className="mt-6 text-lg font-semibold">Run it locally</p>
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-muted px-4 py-3 font-mono text-[13px] leading-relaxed text-foreground/90">
+              {`git clone https://github.com/${target.slug}\ncd ${name}\nnpm start`}
+            </pre>
+          </div>
         </div>
       </div>
 

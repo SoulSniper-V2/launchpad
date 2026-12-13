@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Schibsted_Grotesk } from "next/font/google";
+import { Geist_Mono, Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
 
 import "./globals.css";
 import { Logo } from "@/components/logo";
@@ -8,6 +8,7 @@ import { appUrl } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-sans", adjustFontFallback: true });
+const display = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", axes: ["opsz"], adjustFontFallback: true });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
@@ -33,7 +34,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn(sans.variable, mono.variable, "font-sans")}>
+    <html lang="en" suppressHydrationWarning className={cn(sans.variable, display.variable, mono.variable, "font-sans")}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

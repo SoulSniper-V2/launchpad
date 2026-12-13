@@ -8,6 +8,7 @@
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
     --font-mono: var(--font-mono);
+    --font-display: var(--font-serif);
     --color-wake-tint: var(--wake-tint);
     --color-ok: var(--ok);
     --color-sea: var(--sea);

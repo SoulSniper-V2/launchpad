@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { File as FileIcon } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -71,33 +71,7 @@ const CONFIG = `{
   "port": 3000
 }`;
 
-function Chip({ on, ignored, onClick, children }: { on: boolean; ignored?: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      title={ignored ? "Present, but something earlier in the order wins" : undefined}
-      className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-lg border px-3 font-mono text-[13px] transition-[background-color,border-color,color,scale] duration-150 active:scale-[0.97]",
-        on
-          ? "border-primary/35 bg-primary/[0.07] text-foreground dark:bg-primary/10"
-          : "border-dashed text-muted-foreground hover:border-solid hover:text-foreground",
-        on && ignored && "text-muted-foreground line-through decoration-muted-foreground/50",
-      )}
-    >
-      <span
-        className={cn(
-          "grid size-3.5 place-items-center rounded-[3px] border transition-colors",
-          on ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40",
-        )}
-      >
-        {on && <Check className="size-2.5" strokeWidth={3} />}
-      </span>
-      {children}
-    </button>
-  );
-}
+const SCRIPT_CMD: Record<Script, string> = { dev: "node --watch server.js", build: "tsc -p .", start: "node server.js" };
 
 export function Detector() {
   const [files, setFiles] = useState<Set<File>>(new Set(["package.json", "pnpm-lock.yaml"]));
@@ -115,68 +89,102 @@ export function Detector() {
         ["Install", p.install],
         ["Build", p.build],
         ["Start", p.start],
-        ["Port", p.port],
       ]
     : [];
 
   return (
-    <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="rounded-3xl border p-6 md:p-8">
-        <p className="text-sm font-medium">Files in the repo</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {FILES.map((f) => (
-            <Chip key={f} on={files.has(f)} ignored={files.has(f) && !p.used.includes(f)} onClick={() => setFiles(toggle(files, f))}>
-              {f}
-            </Chip>
-          ))}
+    <div className="grid min-w-0 overflow-hidden rounded-3xl border bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      {/* The repo, as a file list. Click a file to add or remove it. */}
+      <div className="min-w-0 border-b md:border-r md:border-b-0">
+        <div className="flex items-center justify-between border-b px-5 py-3.5 text-sm">
+          <span className="font-medium">your-repo</span>
+          <span className="text-muted-foreground">Click a file to add or remove it</span>
         </div>
-        <div
-          className={cn(
-            "grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none",
-            files.has("package.json") ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-          )}
-        >
-          <div className="overflow-hidden">
-            <p className="mt-6 text-sm font-medium">Scripts in package.json</p>
-            <div className="mt-3 flex flex-wrap gap-2 pb-0.5">
-              {SCRIPTS.map((s) => (
-                <Chip key={s} on={scripts.has(s)} onClick={() => setScripts(toggle(scripts, s))}>
-                  {s}
-                </Chip>
-              ))}
-            </div>
-          </div>
-        </div>
-        <p className="mt-8 text-sm leading-relaxed text-muted-foreground">
-          The launcher checks these top to bottom and the first one wins. Yarn, bun and <span className="font-mono text-[0.92em] text-foreground">.nvmrc</span> are picked up too.
-        </p>
+        <ul>
+          {FILES.map((f) => {
+            const has = files.has(f);
+            const used = p.used.includes(f);
+            return (
+              <li key={f} className="border-b last:border-b-0">
+                <button
+                  type="button"
+                  aria-pressed={has}
+                  onClick={() => setFiles(toggle(files, f))}
+                  className="group flex w-full items-center gap-3 px-5 py-3 text-left transition-[background-color] duration-150 hover:bg-muted/60 active:bg-muted"
+                >
+                  <FileIcon className={cn("size-4 shrink-0", has ? "text-muted-foreground" : "text-muted-foreground/40")} />
+                  <span
+                    className={cn(
+                      "font-mono text-[13.5px] transition-colors",
+                      has ? "text-foreground" : "text-muted-foreground/50 line-through decoration-muted-foreground/30",
+                    )}
+                  >
+                    {f}
+                  </span>
+                  <span className={cn("ml-auto text-[13px]", used ? "text-primary" : "text-muted-foreground/70")}>
+                    {used ? "Used" : has ? "" : "Not in repo"}
+                  </span>
+                </button>
+                {f === "package.json" && has && (
+                  <div className="bg-muted/50 px-5 pt-1 pb-3 font-mono text-[13px] leading-[1.9] dark:bg-background/40">
+                    <span className="text-muted-foreground">&quot;scripts&quot;: {"{"}</span>
+                    {SCRIPTS.map((sc) => {
+                      const on = scripts.has(sc);
+                      return (
+                        <button
+                          key={sc}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setScripts(toggle(scripts, sc))}
+                          title={on ? "Click to remove" : "Click to add back"}
+                          className={cn(
+                            "block w-full pl-5 text-left transition-[color] duration-150",
+                            on ? "text-foreground hover:text-destructive" : "text-muted-foreground/45 line-through hover:text-foreground",
+                          )}
+                        >
+                          <span className="text-primary">&quot;{sc}&quot;</span>: &quot;{SCRIPT_CMD[sc]}&quot;,
+                        </button>
+                      );
+                    })}
+                    <span className="text-muted-foreground">{"}"}</span>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      <div className="flex min-w-0 flex-col rounded-3xl bg-muted p-6 md:p-8 dark:bg-card" aria-live="polite">
+      <div className="flex min-w-0 flex-col p-6 md:p-8" aria-live="polite">
         {p.ok ? (
           <>
-            <p className="text-sm text-muted-foreground">
-              Runs it as <span className="font-medium text-foreground">{KIND[p.kind]}</span>
-            </p>
-            <dl className="mt-4 overflow-hidden rounded-2xl border bg-background">
+            <p className="font-display text-[28px] leading-tight tracking-[-0.015em]">Runs it as {KIND[p.kind]}.</p>
+            <dl className="mt-6 space-y-4">
               {rows.map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[4.75rem_1fr] gap-4 border-b px-4 py-3 text-sm last:border-b-0">
-                  <dt className="text-muted-foreground">{k}</dt>
-                  <dd className={cn("min-w-0 break-words", v ? (k === "Port" ? "text-foreground" : "font-mono text-[13px] text-foreground") : "text-muted-foreground/70")}>
-                    {v ?? "Nothing to do"}
+                <div key={k}>
+                  <dt className="text-sm text-muted-foreground">{k}</dt>
+                  <dd className={cn("mt-1 font-mono text-[14px]", v ? "text-foreground" : "text-muted-foreground/60")}>
+                    {v ? `$ ${v}` : "Nothing to do"}
                   </dd>
                 </div>
               ))}
+              <div>
+                <dt className="text-sm text-muted-foreground">Port</dt>
+                <dd className="mt-1 text-[15px]">{p.port}</dd>
+              </div>
             </dl>
             {p.kind === "config" && (
-              <pre className="mt-4 overflow-x-auto rounded-2xl border bg-background px-4 py-3.5 font-mono text-[12.5px] leading-[1.7] text-foreground/90">
+              <pre className="mt-6 overflow-x-auto rounded-xl bg-muted px-4 py-3.5 font-mono text-[13px] leading-[1.7] text-foreground/90">
                 {CONFIG}
               </pre>
             )}
+            <p className="mt-auto pt-8 text-sm leading-relaxed text-muted-foreground">
+              Checked top to bottom; the first match wins. Yarn, bun and <span className="font-mono text-[0.92em] text-foreground">.nvmrc</span> are picked up too.
+            </p>
           </>
         ) : (
-          <div className="grid flex-1 place-items-center rounded-xl border border-dashed px-6 py-10 text-center">
-            <p className="max-w-xs text-sm text-destructive">{p.why}</p>
+          <div className="grid flex-1 place-items-center px-6 py-10 text-center">
+            <p className="max-w-xs text-[15px] text-destructive">{p.why}</p>
           </div>
         )}
       </div>

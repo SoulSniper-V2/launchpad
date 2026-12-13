@@ -1,98 +1,68 @@
-"use client";
-
-import { ArrowDown } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { Fragment } from "react";
 
 import { LaunchWindow } from "@/components/launch-window";
 import { Sail } from "@/components/logo";
-import { Wake } from "@/components/wake";
-
-export function useNarrow() {
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const on = () => setNarrow(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return narrow;
-}
+import wake from "@/public/sea/wake.jpg";
 
 const H1 = "Let anyone run your repo in one click.";
 
-export function Hero({ demoRepo }: { demoRepo: string }) {
-  const narrow = useNarrow();
-  const boat = useRef<HTMLAnchorElement>(null);
-  const text = useRef<HTMLDivElement>(null);
-  const screen = useRef<HTMLDivElement>(null);
-
+export function RunButton({ href, className }: { href: string; className?: string }) {
   return (
-    <section
-      data-sea
-      className="relative isolate overflow-hidden bg-sea text-sea-ink"
+    <a
+      href={href}
+      className={`inline-flex h-12 items-center gap-3 rounded-full bg-white pr-6 pl-5 text-[16px] font-medium text-[oklch(0.3_0.12_266)] shadow-[0_18px_40px_-16px_rgb(2_8_40/0.8)] transition-[translate,scale,background-color] duration-200 ease-out outline-offset-4 hover:-translate-y-0.5 hover:bg-[oklch(0.97_0.01_266)] active:scale-[0.97] motion-reduce:transition-none ${className ?? ""}`}
     >
-      {/* The button is a boat. It heads away from the app it just started,
-          and its wake runs back to it. */}
-      <Wake
-        boat={boat}
-        clear={text}
-        clear2={screen}
-        heading={narrow ? 2.05 : Math.PI + 0.22}
-        reach={narrow ? 1.6 : 0.95}
-        wavelength={narrow ? 15 : 19}
-        ambient={0.2}
-        edge={0.2}
-        pad={18}
-        palette={["--sea", "--sea-mid", "--sea-foam"]}
-        interactive
-        launch
-        className="fade -z-10"
-      />
-      <div className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-16 px-6 pt-32 pb-20 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:pt-40 md:pb-32">
-        <div className="max-w-[34rem]">
-          <div ref={text}>
-            <h1 className="text-[clamp(2.6rem,5.6vw,4.4rem)] leading-[1.0] font-medium tracking-[-0.035em]">
-              {H1.split(" ").map((w, i) => (
-                <Fragment key={i}>
-                  <span
-                    className="rise inline-block"
-                    style={{ "--i": i } as React.CSSProperties}
-                  >
-                    {w}
-                  </span>{" "}
-                </Fragment>
-              ))}
-            </h1>
-            <p className="rise mt-6 max-w-[30rem] text-[17px] leading-relaxed text-sea-ink/80 [--d:320ms]">
-              Put the button in your README. Whoever clicks it signs in with
-              boat, and your repo is cloned, started and served on a live URL,
-              in a sandbox on their own account.
-            </p>
-            <p className="rise mt-4 max-w-[30rem] text-[15px] leading-relaxed text-sea-ink/70 [--d:360ms]">
-              The button below runs a small demo app.{" "}
-              <a
-                href="#button"
-                className="inline-flex items-center gap-1 font-medium text-sea-ink underline decoration-sea-ink/40 underline-offset-4 transition-[text-decoration-color] hover:decoration-sea-ink"
-              >
-                Get the button for your repo
-                <ArrowDown className="size-3.5" />
-              </a>
-            </p>
-          </div>
-          <div className="rise mt-9 [--d:400ms]">
+      <Sail size={11} />
+      Run on boat
+    </a>
+  );
+}
+
+export function Hero({ demoRepo }: { demoRepo: string }) {
+  return (
+    <section data-sea className="relative isolate bg-[#183768] text-white">
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        <Image
+          src={wake}
+          alt=""
+          priority
+          placeholder="blur"
+          sizes="100vw"
+          className="fade size-full object-cover object-[80%_30%] md:object-[70%_40%]"
+        />
+        {/* Only enough shade at the top for the nav and headline to read. */}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_16_52/0.5),rgb(8_16_52/0.15)_45%,rgb(8_16_52/0.35))] md:bg-[linear-gradient(180deg,rgb(8_16_52/0.4),rgb(8_16_52/0)_30%),linear-gradient(90deg,rgb(8_16_52/0.6),rgb(8_16_52/0.25)_42%,rgb(8_16_52/0)_62%)]" />
+      </div>
+
+      <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-14 px-6 pt-32 pb-20 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:pt-40 md:pb-24">
+        <div>
+          <h1 className="font-display max-w-[12ch] text-[clamp(2.9rem,5.8vw,5rem)] leading-[0.98] tracking-[-0.025em] text-balance">
+            {H1.split(" ").map((w, i) => (
+              <Fragment key={i}>
+                <span className="rise inline-block" style={{ "--i": i } as React.CSSProperties}>
+                  {w}
+                </span>{" "}
+              </Fragment>
+            ))}
+          </h1>
+          <p className="rise mt-7 max-w-[29rem] text-[18px] leading-relaxed text-white/90 [--d:320ms]">
+            Put the button in your README. Whoever clicks it signs in with boat, and your repo is cloned, started and
+            served on a live URL, in a sandbox on their own account.
+          </p>
+          <div className="rise mt-9 flex items-center gap-6 [--d:400ms]">
+            <RunButton href={`/run?repo=${demoRepo}`} />
             <a
-              ref={boat}
-              href={`/run?repo=${demoRepo}`}
-              className="inline-flex h-13 items-center gap-3 rounded-[10px] bg-sea-ink pr-6 pl-5 text-[17px] font-medium text-sea shadow-[0_14px_34px_-14px_rgb(5_10_40/0.7)] transition-[translate,scale] duration-200 ease-out outline-offset-4 hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none"
+              href="#button"
+              className="text-[15px] font-medium text-white/90 underline decoration-white/40 underline-offset-[5px] transition-[text-decoration-color] duration-150 hover:decoration-white"
             >
-              <Sail size={12} />
-              Run on boat
+              Get the button
             </a>
           </div>
         </div>
 
-        <div ref={screen} className="sharpen min-w-0 [--d:300ms] [--rise:28px]">
+        {/* The app it started rides in the boat's wake. */}
+        <div className="sharpen min-w-0 [--d:300ms] [--rise:32px] md:pt-[13.5rem]">
           <LaunchWindow />
         </div>
       </div>
