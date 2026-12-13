@@ -11,6 +11,7 @@
     --font-display: var(--font-serif);
     --color-wake-tint: var(--wake-tint);
     --color-ok: var(--ok);
+    --color-sea-deep: var(--sea-deep);
     --color-sea: var(--sea);
     --color-sea-mid: var(--sea-mid);
     --color-sea-foam: var(--sea-foam);
@@ -92,6 +93,7 @@
     --wake-tint: oklch(0.82 0.07 266);
     --ok: oklch(0.55 0.14 155);
     /* The sea in the hero and the closing block. */
+    --sea-deep: oklch(0.31 0.15 266);
     --sea: oklch(0.455 0.205 266);
     --sea-mid: oklch(0.6 0.16 266);
     --sea-foam: oklch(0.97 0.015 266);
@@ -132,6 +134,7 @@
     --chart-5: oklch(0.95 0.02 250);
     --wake-tint: oklch(0.4 0.1 266);
     --ok: oklch(0.78 0.14 155);
+    --sea-deep: oklch(0.2 0.09 266);
     --sea: oklch(0.29 0.13 266);
     --sea-mid: oklch(0.43 0.15 266);
     --sea-foam: oklch(0.84 0.08 262);

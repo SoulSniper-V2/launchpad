@@ -225,7 +225,7 @@ type Ripple = [number, number, number, number];
  * once and then changed in place every frame, so the page never re-renders
  * for them.
  */
-function useRipples(root: React.RefObject<HTMLElement | null>, enabled: boolean) {
+export function useRipples(root: React.RefObject<HTMLElement | null>, enabled: boolean) {
   const rings = useRef<Ripple[]>(Array.from({ length: RIPPLES }, () => [0, 0, 0, 0] as Ripple));
   useEffect(() => {
     const host = root.current;

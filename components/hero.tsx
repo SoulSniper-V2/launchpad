@@ -1,9 +1,8 @@
-import Image from "next/image";
 import { Fragment } from "react";
 
 import { LaunchWindow } from "@/components/launch-window";
 import { Sail } from "@/components/logo";
-import wake from "@/public/sea/wake.jpg";
+import { DitherSea } from "@/components/sea";
 
 const H1 = "Let anyone run your repo in one click.";
 
@@ -23,21 +22,18 @@ export function Hero({ demoRepo }: { demoRepo: string }) {
   return (
     <section data-sea className="relative isolate bg-[#183768] text-white">
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        <Image
-          src={wake}
-          alt=""
-          priority
-          placeholder="blur"
-          sizes="100vw"
-          className="fade size-full object-cover object-[80%_30%] md:object-[70%_40%]"
+        <DitherSea
+          src="/sea/wake.jpg"
+          focus={[0.8, 0.3]}
+          still={["/sea/wake-still.png", "/sea/wake-still-dark.png"]}
+          interactive
+          className="fade"
         />
-        {/* Only enough shade at the top for the nav and headline to read. */}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_16_52/0.5),rgb(8_16_52/0.15)_45%,rgb(8_16_52/0.35))] md:bg-[linear-gradient(180deg,rgb(8_16_52/0.4),rgb(8_16_52/0)_30%),linear-gradient(90deg,rgb(8_16_52/0.6),rgb(8_16_52/0.25)_42%,rgb(8_16_52/0)_62%)]" />
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-14 px-6 pt-32 pb-20 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:pt-40 md:pb-24">
-        <div>
-          <h1 className="font-display max-w-[12ch] text-[clamp(2.9rem,5.8vw,5rem)] leading-[0.98] tracking-[-0.025em] text-balance">
+      <div className="mx-auto max-w-6xl px-6 pt-32 md:pt-40">
+        <div data-calm className="max-w-[36rem]">
+          <h1 className="font-display max-w-[12ch] text-[clamp(2.9rem,6.2vw,5.4rem)] leading-[0.98] tracking-[-0.025em] text-balance">
             {H1.split(" ").map((w, i) => (
               <Fragment key={i}>
                 <span className="rise inline-block" style={{ "--i": i } as React.CSSProperties}>
@@ -46,7 +42,7 @@ export function Hero({ demoRepo }: { demoRepo: string }) {
               </Fragment>
             ))}
           </h1>
-          <p className="rise mt-7 max-w-[29rem] text-[18px] leading-relaxed text-white/90 [--d:320ms]">
+          <p className="rise mt-7 max-w-[31rem] text-[18px] leading-relaxed text-white/90 [--d:320ms]">
             Put the button in your README. Whoever clicks it signs in with boat, and your repo is cloned, started and
             served on a live URL, in a sandbox on their own account.
           </p>
@@ -60,9 +56,11 @@ export function Hero({ demoRepo }: { demoRepo: string }) {
             </a>
           </div>
         </div>
+      </div>
 
-        {/* The app it started rides in the boat's wake. */}
-        <div className="sharpen min-w-0 [--d:300ms] [--rise:32px] md:pt-[13.5rem]">
+      {/* The app it started, afloat in the boat's wake. */}
+      <div className="mx-auto max-w-4xl px-4 pt-20 pb-24 md:px-6 md:pt-28 md:pb-32">
+        <div className="sharpen [--d:300ms] [--rise:32px]">
           <LaunchWindow />
         </div>
       </div>

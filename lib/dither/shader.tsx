@@ -181,6 +181,24 @@ uniform float u_matrixSize;
 uniform float u_rankStep;
 uniform sampler2D u_palette;
 uniform float u_paletteSize;
+uniform sampler2D u_image;
+uniform vec2 u_imageSize;
+uniform vec2 u_imageFocus;
+
+// The \`image\` prop, fitted like object-fit: cover. \`uv\` is a cell centre
+// (y up); u_imageFocus is the object-position, from the top left.
+vec2 dither_imageUv(vec2 uv, vec2 res) {
+  if (u_imageSize.x <= 0.0) return uv;
+  float screen = res.x / res.y;
+  float picture = u_imageSize.x / u_imageSize.y;
+  vec2 span = screen > picture ? vec2(1.0, picture / screen) : vec2(screen / picture, 1.0);
+  vec2 offset = (1.0 - span) * vec2(u_imageFocus.x, 1.0 - u_imageFocus.y);
+  return offset + uv * span;
+}
+vec3 dither_image(vec2 uv, vec2 res) {
+  vec2 p = clamp(dither_imageUv(uv, res), 0.0, 1.0);
+  return texture2D(u_image, vec2(p.x, 1.0 - p.y)).rgb;
+}
 ${specs.map(({ name, size }) => `uniform ${GLSL_TYPES[size]} ${name};`).join("\n")}
 ${GLSL_HELPERS}
 ${field}
@@ -215,6 +233,7 @@ interface DrawInput {
 interface Renderer {
   readonly setMatrix: (map: ThresholdMap) => void;
   readonly setPalette: (colors: readonly Rgba[]) => void;
+  readonly setImage: (image: HTMLImageElement, focus: readonly [number, number]) => void;
   readonly draw: (input: DrawInput) => void;
   readonly dispose: () => void;
 }
@@ -307,6 +326,10 @@ const createRenderer = (
   const uPaletteSize = location("u_paletteSize");
   gl.uniform1i(location("u_thresholds"), 0);
   gl.uniform1i(location("u_palette"), 1);
+  gl.uniform1i(location("u_image"), 2);
+  const uImageSize = location("u_imageSize");
+  const uImageFocus = location("u_imageFocus");
+  gl.uniform2f(uImageFocus, 0.5, 0.5);
   const custom = specs.map((spec) => ({
     ...spec,
     location: location(spec.name),
@@ -314,12 +337,14 @@ const createRenderer = (
 
   const thresholds = createTexture(gl);
   const palette = createTexture(gl);
+  const picture = createTexture(gl);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 
   return {
     dispose: () => {
       gl.deleteTexture(thresholds);
       gl.deleteTexture(palette);
+      gl.deleteTexture(picture);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
     },
@@ -363,6 +388,15 @@ const createRenderer = (
       );
       gl.uniform1f(uMatrixSize, map.size);
       gl.uniform1f(uRankStep, rankStep);
+    },
+    setImage: (image, focus) => {
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, picture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+      gl.uniform2f(uImageSize, image.naturalWidth, image.naturalHeight);
+      gl.uniform2f(uImageFocus, focus[0], focus[1]);
     },
     setPalette: (colors) => {
       const bytes = new Uint8Array(colors.length * 4);
@@ -566,6 +600,13 @@ export interface DitherShaderProps extends Omit<
    * and whenever WebGL is unavailable. Default: flat paper.
    */
   fallback?: ReactNode;
+  /**
+   * An image URL the field can read with \`dither_image(uv, res)\`, fitted
+   * like object-fit: cover. The first frame waits for it to load.
+   */
+  image?: string;
+  /** Where the image is anchored, like object-position, 0 to 1 from the top left. Default [0.5, 0.5]. */
+  imageFocus?: readonly [number, number];
 }
 
 const NO_UNIFORMS: DitherUniforms = {};
@@ -596,6 +637,8 @@ export const DitherShader = ({
   fps = 30,
   stillTime = 0,
   fallback,
+  image,
+  imageFocus,
   className,
   "aria-hidden": ariaHidden = true,
   ref,
@@ -613,6 +656,8 @@ export const DitherShader = ({
     }
   };
   const rendererRef = useRef<Renderer | null>(null);
+  const focusRef = useRef<readonly [number, number]>(imageFocus ?? [0.5, 0.5]);
+  focusRef.current = imageFocus ?? [0.5, 0.5];
   const sizeRef = useRef({ columns: 0, rows: 0 });
   const timeRef = useRef(stillTime);
   const [hasFrame, setHasFrame] = useState(false);
@@ -710,13 +755,34 @@ export const DitherShader = ({
         .split("|")
         .map((color) => resolveColor(color, root));
 
+    let picture: HTMLImageElement | null = null;
+    let cancelled = false;
     const build = () => {
       rendererRef.current?.dispose();
       const renderer = createRenderer(gl, { colorField, field, specs });
-      rendererRef.current = renderer;
+      // With an image, the renderer only goes live once the image has loaded.
+      rendererRef.current = image && !picture ? null : renderer;
       renderer?.setMatrix(live.current.map);
       renderer?.setPalette(resolvePalette());
+      if (picture) {
+        renderer?.setImage(picture, focusRef.current);
+      }
+      return renderer;
     };
+    if (image) {
+      const loading = new Image();
+      loading.decoding = "async";
+      loading.src = image;
+      loading
+        .decode()
+        .then(() => {
+          if (cancelled) return;
+          picture = loading;
+          build();
+          drawRef.current?.();
+        })
+        .catch(() => {});
+    }
 
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
@@ -764,6 +830,7 @@ export const DitherShader = ({
     canvas.addEventListener("webglcontextrestored", onContextRestored);
 
     return () => {
+      cancelled = true;
       resizeObserver.disconnect();
       unsubscribe();
       canvas.removeEventListener("webglcontextlost", onContextLost);
@@ -776,7 +843,7 @@ export const DitherShader = ({
     };
     // `specs` is described by `specKey`; a new `cell` re-measures.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [field, colorField, specKey, cell, hasContext]);
+  }, [field, colorField, specKey, cell, hasContext, image]);
 
   useEffect(() => {
     rendererRef.current?.setMatrix(map);

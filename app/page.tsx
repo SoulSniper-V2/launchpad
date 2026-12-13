@@ -1,12 +1,11 @@
 import type { Viewport } from "next";
-import Image from "next/image";
 
 import { ButtonMaker } from "@/components/button-maker";
 import { Cta } from "@/components/cta";
 import { Detector } from "@/components/detector";
 import { Hero } from "@/components/hero";
+import { DitherSea } from "@/components/sea";
 import { BOAT_SCOPES, DEMO_REPO, appUrl } from "@/lib/config";
-import dock from "@/public/sea/dock.jpg";
 
 export const dynamic = "force-static";
 
@@ -55,12 +54,11 @@ export default function Home() {
       </section>
 
       <section id="access" className="relative isolate scroll-mt-4 overflow-hidden bg-[#183768] text-white">
-        <Image src={dock} alt="" placeholder="blur" sizes="100vw" className="absolute inset-0 -z-10 size-full object-cover object-[0%_40%]" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(8_16_52/0)_25%,rgb(8_16_52/0.55)_45%,rgb(8_16_52/0.4))]" />
+        <DitherSea src="/sea/dock.jpg" focus={[0, 0.4]} high={0.9} still={["/sea/dock-still.png", "/sea/dock-still-dark.png"]} interactive className="-z-10" />
         <div className="mx-auto grid max-w-6xl gap-10 px-6 pt-72 pb-24 md:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] md:py-32">
           <div aria-hidden className="hidden md:block" />
           <div className="grid min-w-0 gap-10">
-          <div>
+          <div data-calm>
             <h2 className="font-display max-w-[16ch] text-[clamp(2.25rem,4.2vw,3.4rem)] leading-[1.02] tracking-[-0.02em] text-balance">
               It runs on their boat account, not yours.
             </h2>
