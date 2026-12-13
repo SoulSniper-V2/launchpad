@@ -122,12 +122,12 @@ export function Replay() {
                 onClick={() => play(s.at)}
                 aria-current={here ? "step" : undefined}
                 className={cn(
-                  "group grid w-full grid-cols-[2rem_1fr] border-l-2 py-2.5 pl-4 text-left transition-colors",
+                  "group grid w-full grid-cols-[1.75rem_1fr] border-l-2 py-2.5 pl-4 text-left transition-[border-color] duration-200",
                   here || past ? "border-primary" : "border-border hover:border-muted-foreground/40",
                 )}
               >
-                <span className={cn("font-mono text-xs leading-6 tabular-nums", here ? "text-primary" : "text-muted-foreground")}>
-                  {String(i + 1).padStart(2, "0")}
+                <span className={cn("text-sm leading-6 tabular-nums", here ? "text-primary" : "text-muted-foreground")}>
+                  {i + 1}
                 </span>
                 <span>
                   <span className={cn("block font-medium transition-colors", here || past ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}>
@@ -170,7 +170,7 @@ export function Replay() {
             </button>
           </div>
 
-          <ol className="grid grid-cols-6 gap-1.5 px-5 pt-4" aria-label="Progress">
+          <ol className="grid grid-cols-6 gap-1 px-4 pt-4 sm:gap-1.5 sm:px-5" aria-label="Progress">
             {BAR.map((b, i) => {
               const done = i < bar || live || (b === "Build" && bar > 3);
               const here = i === bar && !live;
@@ -179,7 +179,7 @@ export function Replay() {
                   <div className={cn("h-1 overflow-hidden rounded-full bg-border transition-colors duration-300", done && "bg-primary")}>
                     {here && <div className="h-full w-1/2 animate-[pulse_1.4s_ease-in-out_infinite] rounded-full bg-primary/70 motion-reduce:animate-none" />}
                   </div>
-                  <p className={cn("mt-1.5 truncate text-[11px]", done || here ? "text-foreground" : "text-muted-foreground")}>{b}</p>
+                  <p className={cn("mt-1.5 text-xs tracking-[-0.01em] whitespace-nowrap", done || here ? "text-foreground" : "text-muted-foreground")}>{b}</p>
                 </li>
               );
             })}
@@ -187,7 +187,7 @@ export function Replay() {
 
           <div
             ref={logRef}
-            className="mt-4 h-[17.5rem] overflow-y-auto border-t bg-muted/40 px-5 py-4 font-mono text-[12.5px] leading-[1.8] [scrollbar-width:thin] dark:bg-background/40"
+            className="mt-4 h-[19.75rem] overflow-y-auto border-t bg-muted/40 px-5 py-4 font-mono text-[12.5px] leading-[1.8] [scrollbar-width:thin] dark:bg-background/40"
           >
             {lines.length === 0 ? (
               <p className="text-muted-foreground">The log starts once the sandbox is up.</p>
@@ -215,9 +215,6 @@ export function Replay() {
             )}
           </div>
         </div>
-        <figcaption className="mt-3 text-xs text-muted-foreground">
-          A replay of the launcher running the demo repo. Click a step to jump to it.
-        </figcaption>
       </figure>
     </div>
   );

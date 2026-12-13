@@ -77,6 +77,8 @@ float field(vec2 uv, vec2 res, float t) {
     // Transverse crests are the quieter part of a real wake; the V's edges lead.
     wake = max(max(trans * mix(0.45, 0.75, reach), feather), churn * 1.1);
     wake *= smoothstep(0.0, lam * 0.6, along);
+    // On load the boat sets off and the wake draws out behind it.
+    wake *= 1.0 - smoothstep(wakeGrow.x - 40.0, wakeGrow.x, along);
     // Near the boat the wake is ink; far away it settles into the water's
     // tint and then thins out.
     wake *= mix(0.5, 1.0, reach) * smoothstep(0.0, 0.35, reach);
@@ -147,12 +149,40 @@ function useMeasure(
     if (clear?.current) ro.observe(clear.current);
     document.fonts?.ready.then(measure).catch(() => {});
     window.addEventListener("resize", measure);
+    document.addEventListener("animationend", measure);
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", measure);
+      document.removeEventListener("animationend", measure);
     };
   }, [root, boat, clear, heading, pad]);
   return m;
+}
+
+const FULL = 1e5;
+
+/** Tweens how far behind the boat the wake reaches, from 0 to all of it. */
+function useLaunch(enabled: boolean) {
+  const grow = useRef<[number, number]>([enabled ? 0 : FULL, 0]);
+  useEffect(() => {
+    const g = grow.current;
+    if (!enabled || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      g[0] = FULL;
+      return;
+    }
+    const delay = 450;
+    const duration = 2200;
+    const start = performance.now();
+    let raf = requestAnimationFrame(function tick(now) {
+      const p = Math.min(Math.max((now - start - delay) / duration, 0), 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      // In cells: about the width of a wide screen, then everything.
+      g[0] = p >= 1 ? FULL : 20 + eased * 700;
+      if (p < 1) raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [enabled]);
+  return grow.current;
 }
 
 export type WakeProps = Omit<DitherShaderProps, "field" | "colorField" | "uniforms" | "fallback"> & {
@@ -176,6 +206,8 @@ export type WakeProps = Omit<DitherShaderProps, "field" | "colorField" | "unifor
   edge?: number;
   /** Rings spread on the water where the pointer moves or taps. */
   interactive?: boolean;
+  /** Draw the wake out from the stern once, when the page opens. */
+  launch?: boolean;
 };
 
 const RIPPLES = 5;
@@ -254,12 +286,14 @@ export function Wake({
   palette = ["--dither-paper", "--wake-tint", "--dither-ink"],
   matrix = "bayer4",
   interactive = false,
+  launch = false,
   className,
   ...props
 }: WakeProps) {
   const root = useRef<HTMLDivElement>(null);
   const m = useMeasure(root, boat, clear, heading, pad);
   const rings = useRipples(root, interactive);
+  const grow = useLaunch(launch);
   return (
     <div ref={root} aria-hidden className={cn("pointer-events-none absolute inset-0", className)}>
       <DitherShader
@@ -281,6 +315,7 @@ export function Wake({
           wakeIntensity: intensity,
           wakeFeather: 10,
           wakeEdge: edge,
+          wakeGrow: grow,
           wakeR0: rings[0],
           wakeR1: rings[1],
           wakeR2: rings[2],

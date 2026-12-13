@@ -20,7 +20,7 @@ type Props = {
 };
 
 const boatBtn =
-  "inline-flex h-12 items-center gap-2.5 rounded-md bg-primary px-5 text-[15px] font-medium text-primary-foreground shadow-[0_12px_30px_-12px_color-mix(in_oklch,var(--primary)_70%,transparent)] transition-[filter] hover:brightness-110 disabled:opacity-60";
+  "inline-flex h-12 items-center gap-2.5 rounded-md bg-primary px-5 text-[15px] font-medium text-primary-foreground shadow-[0_12px_30px_-12px_color-mix(in_oklch,var(--primary)_70%,transparent)] transition-[filter,scale] duration-150 ease-out hover:brightness-110 active:scale-[0.97] disabled:opacity-60";
 
 export default function RunView({ owner, name, gitRef, configured, login, next, authError }: Props) {
   const boat = useRef<HTMLElement>(null);
@@ -84,7 +84,7 @@ export default function RunView({ owner, name, gitRef, configured, login, next, 
                 </span>
               )}
             </div>
-            <h1 className="mt-4 text-[clamp(2.2rem,6vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.04em] break-words">
+            <h1 className="mt-4 text-[clamp(2.2rem,6vw,3.5rem)] leading-[1.02] font-medium tracking-[-0.035em] break-words">
               <a href={`https://github.com/${owner}/${name}`} className="hover:underline hover:decoration-2 hover:underline-offset-8">{name}</a>
             </h1>
             {gitRef && (

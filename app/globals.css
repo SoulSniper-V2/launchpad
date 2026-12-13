@@ -177,3 +177,22 @@
   ::selection { background: color-mix(in oklch, var(--primary) 22%, transparent); }
   code, kbd, pre { font-family: var(--font-mono), ui-monospace, monospace; }
 }
+
+/* The opening: things come into focus where they already are. Only "from"
+   keyframes, so reduced motion is simply no animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--d, 0ms) + var(--i, 0) * 40ms) both rise; }
+  .sharpen { animation: 1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both sharpen; }
+  .fade { animation: 1.2s ease-out both fade-in-soft; }
+}
+@keyframes rise { 0% { opacity: 0.01; filter: blur(12px); transform: translateY(20%); } }
+@keyframes sharpen { 0% { opacity: 0; filter: blur(12px); translate: 0 var(--rise, 0); } }
+@keyframes fade-in-soft { 0% { opacity: 0.01; } }
+
+@layer base {
+  html, body { overflow-x: clip; }
+  html { color-scheme: light; scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent; }
+  html.dark { color-scheme: dark; }
+  input, textarea { caret-color: var(--primary); }
+  a { text-underline-offset: 0.2em; }
+}

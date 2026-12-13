@@ -130,7 +130,7 @@ export default function LaunchView({ id }: { id: string }) {
               <span>{owner || "…"}</span>
               {s.ref && <span className="font-mono">· {s.ref}</span>}
             </div>
-            <h1 className="mt-3 text-[clamp(2rem,5vw,3.25rem)] leading-[1.03] font-semibold tracking-[-0.04em] break-words">
+            <h1 className="mt-3 text-[clamp(2rem,5vw,3.25rem)] leading-[1.03] font-medium tracking-[-0.035em] break-words">
               {s.repo ? <a className="hover:underline hover:decoration-2 hover:underline-offset-8" href={`https://github.com/${s.repo}`}>{name}</a> : "Launching"}
             </h1>
             <p className={cn("mt-4 min-h-7 text-[17px]", failed ? "text-destructive" : "text-muted-foreground")} aria-live="polite">
@@ -157,7 +157,7 @@ export default function LaunchView({ id }: { id: string }) {
                     >
                       {here && <div className="h-full w-1/2 animate-[pulse_1.4s_ease-in-out_infinite] rounded-full bg-primary/70 motion-reduce:animate-none" />}
                     </div>
-                    <p className={cn("mt-2 truncate text-[11px] sm:text-xs", done || here ? "text-foreground" : "text-muted-foreground", bad && "text-destructive")}>
+                    <p className={cn("mt-2 truncate text-xs", done || here ? "text-foreground" : "text-muted-foreground", bad && "text-destructive")}>
                       {st.label}
                     </p>
                   </li>
@@ -179,7 +179,7 @@ export default function LaunchView({ id }: { id: string }) {
                   href={s.url!}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-12 items-center gap-2.5 rounded-md bg-primary px-5 text-[15px] font-medium text-primary-foreground shadow-[0_12px_30px_-12px_color-mix(in_oklch,var(--primary)_70%,transparent)] transition-[filter] hover:brightness-110"
+                  className="inline-flex h-12 items-center gap-2.5 rounded-md bg-primary px-5 text-[15px] font-medium text-primary-foreground shadow-[0_12px_30px_-12px_color-mix(in_oklch,var(--primary)_70%,transparent)] transition-[filter,scale] duration-150 ease-out hover:brightness-110 active:scale-[0.97]"
                 >
                   <Sail size={8} /> Open the app
                 </a>
@@ -229,7 +229,7 @@ export default function LaunchView({ id }: { id: string }) {
           </figure>
 
           <div>
-            <h2 className="text-lg font-semibold tracking-[-0.02em]">Your sandbox</h2>
+            <h2 className="text-lg font-medium tracking-[-0.02em]">Your sandbox</h2>
             <dl className="mt-4 divide-y border-y text-sm">
               {[
                 ["Sandbox", s.sandboxId ? <code className="font-mono">{s.sandboxId}</code> : "…"],

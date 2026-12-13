@@ -1,3 +1,5 @@
+import { Check, X } from "lucide-react";
+
 import { Cta } from "@/components/cta";
 import { Detector } from "@/components/detector";
 import { Hero } from "@/components/hero";
@@ -14,6 +16,12 @@ const WHY: Record<string, string> = {
   host: "Publish the app's port on an on.boat.dev URL.",
   "sandbox.delete-own": "Delete a sandbox it started, when you ask it to.",
 };
+
+const CANT = [
+  "Pass their secrets, keys or private repos into the sandbox. It starts with none.",
+  "Delete a sandbox it didn't start.",
+  "Prompt an agent or spend their AI credits.",
+];
 
 const CONFIG = `{
   "cwd": "web",
@@ -50,9 +58,9 @@ export default function Home() {
       <Hero origin={appUrl()} demoRepo={DEMO_REPO} />
 
       <section id="how" className="scroll-mt-6 border-t">
-        <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl px-6 py-20 md:py-20">
           <div className="max-w-xl">
-            <h2 className="text-3xl font-semibold tracking-[-0.03em]">From a click to a live URL</h2>
+            <h2 className="text-3xl font-medium tracking-[-0.025em]">From a click to a live URL</h2>
             <p className="mt-3 leading-relaxed text-pretty text-muted-foreground">
               Here is the demo repo, start to finish. The person who clicks does nothing after signing in.
             </p>
@@ -64,10 +72,10 @@ export default function Home() {
       </section>
 
       <section id="runs" className="scroll-mt-6 border-t bg-muted/50">
-        <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl px-6 py-20 md:py-20">
           <div className="grid gap-12 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-14">
             <div>
-              <h2 className="text-3xl font-semibold tracking-[-0.03em]">What it runs</h2>
+              <h2 className="text-3xl font-medium tracking-[-0.025em]">What it runs</h2>
               <p className="mt-3 max-w-sm leading-relaxed text-pretty text-muted-foreground">
                 Tick the files your repo has. The launcher checks them in this order and the first one wins.
               </p>
@@ -81,7 +89,7 @@ export default function Home() {
 
           <div id="config" className="mt-20 grid scroll-mt-6 gap-12 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-14">
             <div>
-              <h3 className="text-xl font-semibold tracking-[-0.02em]">When the defaults are wrong</h3>
+              <h3 className="text-xl font-medium tracking-[-0.02em]">When the defaults are wrong</h3>
               <p className="mt-3 max-w-sm leading-relaxed text-pretty text-muted-foreground">
                 Add <span className={code}>.run-on-boat.json</span> to the root of the repo, for a monorepo or an app
                 that needs a particular command. Every field is optional.
@@ -102,28 +110,40 @@ export default function Home() {
       </section>
 
       <section className="border-t">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 md:grid-cols-2 md:gap-16 md:py-28">
+        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-14">
           <div>
-            <h2 className="text-3xl font-semibold tracking-[-0.03em]">Their account, their sandbox</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">
-              The person who clicks pays for the sandbox they start: on boat a small one is $0.018 an hour, billed by
-              the second, and it stops itself after an hour. You, the repo owner, pay nothing.
+            <h2 className="text-3xl font-medium tracking-[-0.025em]">Their account, their sandbox</h2>
+            <p className="mt-3 max-w-sm leading-relaxed text-pretty text-muted-foreground">
+              Whoever clicks pays for their own sandbox, $0.018 an hour for a small one, and it stops itself after an
+              hour. You pay nothing.
             </p>
-            <p className="mt-4 leading-relaxed text-muted-foreground">
-              Sign-in tokens stay on this app&rsquo;s server, encrypted. They never go in a URL, a log or the browser.
-              Anyone can disconnect it in the boat dashboard under OAuth apps, where it is listed as Launchpad.
+            <p className="mt-4 max-w-sm leading-relaxed text-pretty text-muted-foreground">
+              Sign-in tokens stay encrypted on this server and never reach a URL, a log or the browser. It shows up as
+              Launchpad in their boat dashboard, where they can disconnect it.
             </p>
           </div>
-          <div>
-            <h3 className="text-sm font-medium text-muted-foreground">What it asks boat for, and why</h3>
-            <dl className="mt-4 divide-y border-y">
+          <div className="min-w-0 rounded-xl border bg-card">
+            <p className="px-5 pt-5 text-sm font-medium">What Launchpad can do</p>
+            <dl className="mt-2 px-5">
               {BOAT_SCOPES.map((s) => (
-                <div key={s} className="grid gap-1 py-3.5 sm:grid-cols-[10.5rem_1fr] sm:gap-6">
-                  <dt className="font-mono text-sm text-foreground">{s}</dt>
-                  <dd className="text-muted-foreground">{WHY[s]}</dd>
+                <div key={s} className="grid grid-cols-[1rem_1fr] gap-x-3 border-b py-3 last:border-b-0 sm:grid-cols-[1rem_10rem_1fr]">
+                  <Check className="mt-1 size-4 text-ok" aria-hidden />
+                  <dt className="font-mono text-[13px] leading-6 text-foreground">{s}</dt>
+                  <dd className="col-start-2 text-sm leading-6 text-muted-foreground sm:col-start-3">{WHY[s]}</dd>
                 </div>
               ))}
             </dl>
+            <div className="border-t bg-muted/40 px-5 py-4 dark:bg-background/40">
+              <p className="text-sm font-medium">What it can&rsquo;t</p>
+              <ul className="mt-2">
+                {CANT.map((c) => (
+                  <li key={c} className="grid grid-cols-[1rem_1fr] gap-x-3 py-1.5 text-sm leading-6 text-muted-foreground">
+                    <X className="mt-1 size-4 text-muted-foreground/70" aria-hidden />
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </section>

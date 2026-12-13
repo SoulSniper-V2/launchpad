@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { Wake } from "@/components/wake";
 import { cn } from "@/lib/utils";
@@ -77,18 +77,24 @@ export function Hero({ origin, demoRepo }: { origin: string; demoRepo: string })
     <>
       <section className="relative isolate overflow-hidden">
         {/* On a phone the boat heads steeply up so its wake fans into the water below. */}
-        <Wake boat={boat} clear={text} heading={narrow ? 0.55 : 0.3} reach={narrow ? 1.2 : 0.6} wavelength={narrow ? 15 : 19} interactive className="-z-10" />
+        <Wake boat={boat} clear={text} heading={narrow ? 0.55 : 0.3} reach={narrow ? 1.2 : 0.6} wavelength={narrow ? 15 : 19} interactive launch className="fade -z-10" />
         <div className="mx-auto grid max-w-6xl gap-y-14 px-6 pt-14 pb-64 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:pt-20 md:pb-[22rem]">
           <div ref={text} className="max-w-[36rem]">
-            <h1 className="text-[clamp(2.75rem,7vw,4.75rem)] leading-[0.96] font-semibold tracking-[-0.04em] text-balance">
-              Let anyone run your repo in one click.
+            <h1 className="text-[clamp(2.75rem,7vw,4.75rem)] leading-[0.96] font-medium tracking-[-0.035em] text-balance">
+              {"Let anyone run your repo in one click.".split(" ").map((w, i) => (
+                <Fragment key={i}>
+                  <span className="rise inline-block" style={{ "--i": i } as React.CSSProperties}>
+                    {w}
+                  </span>{" "}
+                </Fragment>
+              ))}
             </h1>
-            <p className="mt-6 max-w-[33rem] text-[17px] leading-relaxed text-pretty text-muted-foreground">
+            <p className="rise mt-6 max-w-[33rem] text-[17px] [--d:320ms] leading-relaxed text-pretty text-muted-foreground">
               Put the button in your README. Whoever clicks it signs in with boat, and your repo is cloned, started and
               served on a live URL, in a sandbox on their own boat account.
             </p>
             <form
-              className="mt-9 flex max-w-[32rem] flex-col gap-2 sm:flex-row"
+              className="rise mt-9 flex max-w-[32rem] flex-col gap-2 [--d:400ms] sm:flex-row"
               onSubmit={(e) => {
                 e.preventDefault();
                 document.getElementById("button")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -109,17 +115,17 @@ export function Hero({ origin, demoRepo }: { origin: string; demoRepo: string })
               />
               <button
                 type="submit"
-                className="h-11 shrink-0 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-[filter] hover:brightness-110"
+                className="h-11 shrink-0 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-[filter,scale] duration-150 ease-out hover:brightness-110 active:scale-[0.97]"
               >
                 Get the button
               </button>
             </form>
-            <p className={cn("mt-3 text-sm", value && !parsed ? "text-destructive" : "text-muted-foreground")}>
+            <p className={cn("rise mt-3 text-sm [--d:440ms]", value && !parsed ? "text-destructive" : "text-muted-foreground")}>
               {value && !parsed ? "That doesn't look like owner/repo." : "Any public GitHub repo. Or try the big button: it runs a small demo app."}
             </p>
           </div>
 
-          <div className="flex justify-end pr-1 md:items-end md:justify-end md:pb-2">
+          <div className="sharpen flex justify-end pr-1 [--d:520ms] [--rise:16px] md:items-end md:justify-end md:pb-2">
             <a
               ref={boat}
               href={`/run?repo=${demoRepo}`}
@@ -133,9 +139,9 @@ export function Hero({ origin, demoRepo }: { origin: string; demoRepo: string })
       </section>
 
       <section id="button" className="scroll-mt-6 border-t">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:py-28">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:py-20">
           <div>
-            <h2 className="text-3xl font-semibold tracking-[-0.03em]">Your button</h2>
+            <h2 className="text-3xl font-medium tracking-[-0.025em]">Your button</h2>
             <p className="mt-3 max-w-sm leading-relaxed text-muted-foreground">
               {tab === "Agent" ? (
                 <>
