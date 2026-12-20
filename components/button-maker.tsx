@@ -62,7 +62,7 @@ export function ButtonMaker({ origin }: { origin: string }) {
   return (
     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* The README, as it will look with the button in it. */}
-      <div className="relative min-w-0 overflow-hidden rounded-3xl bg-[oklch(0.955_0.006_266)] px-5 pt-6 md:px-10 md:pt-10 dark:bg-card">
+      <div className="relative min-w-0 overflow-hidden rounded-3xl border bg-background px-5 pt-6 md:px-10 md:pt-10 dark:bg-card">
         <div className="rounded-t-2xl border border-b-0 bg-background shadow-[0_30px_60px_-30px_rgb(10_20_60/0.35)]">
           <div className="flex items-center gap-2 border-b px-5 py-3 text-sm text-muted-foreground">
             <img src={`https://avatars.githubusercontent.com/${owner}?s=40`} alt="" width={20} height={20} className="size-5 rounded-full bg-muted" />

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
 import { Logo } from "@/components/logo";
@@ -7,8 +7,7 @@ import { THEME_SCRIPT, ThemeToggle } from "@/components/theme-toggle";
 import { appUrl } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
-const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-sans", adjustFontFallback: true });
-const display = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", axes: ["opsz"], adjustFontFallback: true });
+const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
@@ -27,14 +26,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fdfdfd" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfaf6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1226" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn(sans.variable, display.variable, mono.variable, "font-sans")}>
+    <html lang="en" suppressHydrationWarning className={cn(sans.variable, mono.variable, "font-sans")}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
@@ -43,8 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
             <Logo />
             <nav className="flex items-center gap-1 text-sm">
-              <a className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block" href="/#runs">
-                What it runs
+              <a className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block" href="/#how">
+                How it works
               </a>
               <a className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block" href="/#access">
                 Permissions

@@ -40,34 +40,51 @@ const tone: Record<Kind, string> = {
   dim: "text-muted-foreground",
 };
 
-export function LaunchWindow({ className, delay = 700 }: { className?: string; delay?: number }) {
+export function LaunchWindow({ className }: { className?: string }) {
   // Server and no-JS render the finished run, so a still frame is never empty.
   const [ms, setMs] = useState(END);
+  // 0 = not seen yet; each replay counts up.
   const [run, setRun] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
   const origin = useRef(0);
 
   const replay = useCallback(() => setRun((r) => r + 1), []);
 
+  // The run starts the first time the window is mostly on screen.
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = root.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setMs(0);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        setRun((r) => (r === 0 ? 1 : r));
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (run === 0) return;
     let raf = 0;
-    const wait = run === 0 ? delay : 0;
-    const from = run === 0 ? 1300 : 0;
-    setMs(from);
+    setMs(0);
     const start = setTimeout(() => {
-      origin.current = performance.now() - from;
+      origin.current = performance.now();
       const tick = () => {
         const t = performance.now() - origin.current;
         setMs(Math.min(t, END));
         if (t < END) raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
-    }, wait);
+    }, 250);
     return () => {
       clearTimeout(start);
       cancelAnimationFrame(raf);
     };
-  }, [run, delay]);
+  }, [run]);
 
   const phase = [...PHASES].reverse().find((p) => ms >= p.at) ?? PHASES[0];
   const live = ms >= END;
@@ -75,8 +92,9 @@ export function LaunchWindow({ className, delay = 700 }: { className?: string; d
 
   return (
     <div
+      ref={root}
       className={cn(
-        "overflow-hidden rounded-2xl bg-card text-card-foreground shadow-[0_1px_0_rgb(255_255_255/0.08)_inset,0_40px_80px_-30px_rgb(5_10_40/0.55),0_0_0_1px_rgb(0_0_0/0.06)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_40px_80px_-30px_rgb(0_0_0/0.7)]",
+        "overflow-hidden rounded-2xl bg-card text-card-foreground shadow-[0_0_0_1px_var(--border),0_30px_60px_-34px_color-mix(in_oklch,var(--primary)_40%,transparent)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_40px_80px_-30px_rgb(0_0_0/0.7)]",
         className,
       )}
     >

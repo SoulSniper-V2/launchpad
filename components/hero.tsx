@@ -1,39 +1,70 @@
-import { Fragment } from "react";
+"use client";
 
-import { LaunchWindow } from "@/components/launch-window";
+import { ArrowDown } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+
 import { Sail } from "@/components/logo";
-import { DitherSea } from "@/components/sea";
+import { Wake } from "@/components/wake";
+import { cn } from "@/lib/utils";
 
 const H1 = "Let anyone run your repo in one click.";
 
-export function RunButton({ href, className }: { href: string; className?: string }) {
+/** The README button itself, at page size. */
+export function BoatButton({
+  size = "md",
+  className,
+  ...props
+}: React.ComponentProps<"a"> & { size?: "md" | "lg" }) {
   return (
     <a
-      href={href}
-      className={`inline-flex h-12 items-center gap-3 rounded-full bg-white pr-6 pl-5 text-[16px] font-medium text-[oklch(0.3_0.12_266)] shadow-[0_18px_40px_-16px_rgb(2_8_40/0.8)] transition-[translate,scale,background-color] duration-200 ease-out outline-offset-4 hover:-translate-y-0.5 hover:bg-[oklch(0.97_0.01_266)] active:scale-[0.97] motion-reduce:transition-none ${className ?? ""}`}
+      className={cn(
+        "inline-flex shrink-0 items-center rounded-[10px] bg-primary font-semibold tracking-[-0.01em] whitespace-nowrap text-primary-foreground outline-offset-4 transition-[translate,scale,filter] duration-200 ease-out hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none",
+        "shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_14px_32px_-14px_color-mix(in_oklch,var(--primary)_75%,transparent)]",
+        size === "lg" ? "h-14 gap-3 px-6 text-[20px] md:h-16 md:px-7 md:text-[23px]" : "h-11 gap-2.5 px-5 text-[15px]",
+        className,
+      )}
+      {...props}
     >
-      <Sail size={11} />
+      <Sail size={size === "lg" ? 14 : 9} />
       Run on boat
     </a>
   );
 }
 
-export function Hero({ demoRepo }: { demoRepo: string }) {
-  return (
-    <section data-sea className="relative isolate bg-[#183768] text-white">
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <DitherSea
-          src="/sea/wake.jpg"
-          focus={[0.8, 0.3]}
-          still={["/sea/wake-still.png", "/sea/wake-still-dark.png"]}
-          interactive
-          className="fade"
-        />
-      </div>
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
 
-      <div className="mx-auto max-w-6xl px-6 pt-32 md:pt-40">
-        <div data-calm className="max-w-[36rem]">
-          <h1 className="font-display max-w-[12ch] text-[clamp(2.9rem,6.2vw,5.4rem)] leading-[0.98] tracking-[-0.025em] text-balance">
+export function Hero({ demoRepo }: { demoRepo: string }) {
+  const narrow = useNarrow();
+  const boat = useRef<HTMLAnchorElement>(null);
+  const text = useRef<HTMLDivElement>(null);
+
+  return (
+    <section className="relative isolate overflow-hidden">
+      {/* On a phone the boat heads steeply up so its wake fans into the water below. */}
+      <Wake
+        boat={boat}
+        clear={text}
+        heading={narrow ? 0.55 : 0.3}
+        reach={narrow ? 1.2 : 0.62}
+        wavelength={narrow ? 15 : 19}
+        ambient={0.2}
+        interactive
+        launch
+        className="fade -z-10"
+      />
+      <div className="mx-auto grid max-w-6xl gap-y-16 px-6 pt-16 pb-72 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:pt-24 md:pb-[23rem]">
+        <div ref={text} className="max-w-[36rem]">
+          <h1 className="text-[clamp(2.75rem,7vw,4.75rem)] leading-[0.98] font-medium tracking-[-0.04em]">
             {H1.split(" ").map((w, i) => (
               <Fragment key={i}>
                 <span className="rise inline-block" style={{ "--i": i } as React.CSSProperties}>
@@ -42,26 +73,24 @@ export function Hero({ demoRepo }: { demoRepo: string }) {
               </Fragment>
             ))}
           </h1>
-          <p className="rise mt-7 max-w-[31rem] text-[18px] leading-relaxed text-white/90 [--d:320ms]">
+          <p className="rise mt-7 max-w-[32rem] text-[17px] leading-relaxed text-muted-foreground [--d:320ms]">
             Put the button in your README. Whoever clicks it signs in with boat, and your repo is cloned, started and
-            served on a live URL, in a sandbox on their own account.
+            served on a live URL, in a sandbox on their own boat account.
           </p>
-          <div className="rise mt-9 flex items-center gap-6 [--d:400ms]">
-            <RunButton href={`/run?repo=${demoRepo}`} />
+          <div className="rise mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 [--d:400ms]">
             <a
               href="#button"
-              className="text-[15px] font-medium text-white/90 underline decoration-white/40 underline-offset-[5px] transition-[text-decoration-color] duration-150 hover:decoration-white"
+              className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-foreground px-5 text-[15px] font-medium whitespace-nowrap text-background transition-[scale,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.97]"
             >
               Get the button
+              <ArrowDown className="size-4" strokeWidth={1.75} />
             </a>
+            <span className="text-[15px] text-muted-foreground">Free for you. Whoever clicks pays a cent or two.</span>
           </div>
         </div>
-      </div>
 
-      {/* The app it started, afloat in the boat's wake. */}
-      <div className="mx-auto max-w-4xl px-4 pt-20 pb-24 md:px-6 md:pt-28 md:pb-32">
-        <div className="sharpen [--d:300ms] [--rise:32px]">
-          <LaunchWindow />
+        <div className="sharpen flex justify-end [--d:520ms] [--rise:16px] md:items-end md:pb-1">
+          <BoatButton ref={boat} href={`/run?repo=${demoRepo}`} size="lg" aria-label="Run on boat: try it with a small demo app" />
         </div>
       </div>
     </section>

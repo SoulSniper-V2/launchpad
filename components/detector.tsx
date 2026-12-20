@@ -158,7 +158,7 @@ export function Detector() {
       <div className="flex min-w-0 flex-col p-6 md:p-8" aria-live="polite">
         {p.ok ? (
           <>
-            <p className="font-display text-[28px] leading-tight tracking-[-0.015em]">Runs it as {KIND[p.kind]}.</p>
+            <p className="text-[26px] leading-tight font-medium tracking-[-0.03em]">Runs it as {KIND[p.kind]}.</p>
             <dl className="mt-6 space-y-4">
               {rows.map(([k, v]) => (
                 <div key={k}>

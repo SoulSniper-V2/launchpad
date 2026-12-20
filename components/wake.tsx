@@ -50,7 +50,8 @@ float field(vec2 uv, vec2 res, float t) {
   float rowPhase = (q.y + 2.2 * snoise(vec2(q.x * 0.012, q.y * 0.03))) / 19.0;
   float ripple = wakeLine(rowPhase, 19.0, 1.0);
   float broken = smoothstep(0.45, 0.8, snoise(vec2(q.x * 0.014, floor(rowPhase + 0.5) * 3.7)));
-  float water = ripple * broken * wakeAmbient;
+  // The open water lies low on the page; the sky above the text stays clean paper.
+  float water = ripple * broken * wakeAmbient * (1.0 - smoothstep(0.42, 0.78, uv.y));
 
   float wake = 0.0;
   if (along > 0.0) {
@@ -330,15 +331,7 @@ export function Wake({
           wakeR3: rings[3],
           wakeR4: rings[4],
         }}
-        fallback={
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(60% 50% at 70% 55%, color-mix(in oklch, var(--wake-tint) 35%, transparent), transparent 70%)",
-            }}
-          />
-        }
+        fallback={null}
       />
     </div>
   );

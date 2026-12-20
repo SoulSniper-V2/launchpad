@@ -1,21 +1,11 @@
-import type { Viewport } from "next";
-
 import { ButtonMaker } from "@/components/button-maker";
 import { Cta } from "@/components/cta";
 import { Detector } from "@/components/detector";
 import { Hero } from "@/components/hero";
-import { DitherSea } from "@/components/sea";
+import { LaunchWindow } from "@/components/launch-window";
 import { BOAT_SCOPES, DEMO_REPO, appUrl } from "@/lib/config";
 
 export const dynamic = "force-static";
-
-// The browser's own chrome matches the sea at the top of this page.
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1c3a6e" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c3a6e" },
-  ],
-};
 
 const WHY: Record<string, string> = {
   "account.read": "who signed in",
@@ -26,11 +16,12 @@ const WHY: Record<string, string> = {
   "sandbox.delete-own": "delete it, when they ask",
 };
 
+const h2 = "max-w-[16ch] text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.05] font-medium tracking-[-0.035em]";
 
 function Heading({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="grid gap-4 md:grid-cols-2 md:items-end md:gap-14">
-      <h2 className="font-display max-w-[15ch] text-[clamp(2.25rem,4.2vw,3.4rem)] leading-[1.02] tracking-[-0.02em] text-balance">{title}</h2>
+      <h2 className={h2}>{title}</h2>
       <p className="max-w-md text-[17px] leading-relaxed text-muted-foreground md:pb-1">{children}</p>
     </div>
   );
@@ -41,8 +32,21 @@ export default function Home() {
     <>
       <Hero demoRepo={DEMO_REPO} />
 
-      <section id="button" className="scroll-mt-4">
-        <div className="mx-auto max-w-6xl px-6 pt-24 pb-20 md:pt-28 md:pb-24">
+      <section id="how" className="scroll-mt-4 border-t">
+        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:items-center md:gap-16 md:py-32">
+          <div>
+            <h2 className={h2}>From a click to a live URL.</h2>
+            <p className="mt-5 max-w-sm text-[17px] leading-relaxed text-muted-foreground">
+              This is the demo repo, start to finish, in about four seconds. After signing in, the person who clicked
+              doesn&rsquo;t do anything else.
+            </p>
+          </div>
+          <LaunchWindow className="min-w-0" />
+        </div>
+      </section>
+
+      <section id="button" className="scroll-mt-4 border-t bg-muted/60">
+        <div className="mx-auto max-w-6xl px-6 py-24 md:py-32">
           <Heading title="Put it in your README.">
             Paste your repo and copy the snippet. It works anywhere Markdown or HTML renders, and a coding agent can add
             it for you.
@@ -53,26 +57,36 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="access" className="relative isolate scroll-mt-4 overflow-hidden bg-[#183768] text-white">
-        <DitherSea src="/sea/dock.jpg" focus={[0, 0.4]} high={0.9} still={["/sea/dock-still.png", "/sea/dock-still-dark.png"]} interactive className="-z-10" />
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 pt-72 pb-24 md:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] md:py-32">
-          <div aria-hidden className="hidden md:block" />
-          <div className="grid min-w-0 gap-10">
-          <div data-calm>
-            <h2 className="font-display max-w-[16ch] text-[clamp(2.25rem,4.2vw,3.4rem)] leading-[1.02] tracking-[-0.02em] text-balance">
-              It runs on their boat account, not yours.
-            </h2>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-white/90">
+      <section id="runs" className="scroll-mt-4 border-t">
+        <div className="mx-auto max-w-6xl px-6 py-24 md:py-32">
+          <Heading title="It works out how to run it.">
+            Change the files below to see what it would do. The port is read from what the app actually opens, so it
+            doesn&rsquo;t have to be 3000. For anything unusual, add a{" "}
+            <span className="font-mono text-[0.9em] text-foreground">.run-on-boat.json</span>.
+          </Heading>
+          <div className="mt-12">
+            <Detector />
+          </div>
+        </div>
+      </section>
+
+      <section id="access" className="scroll-mt-4 border-t bg-muted/60">
+        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-16 md:py-32">
+          <div>
+            <h2 className={h2}>It runs on their boat account, not yours.</h2>
+            <p className="mt-5 max-w-sm text-[17px] leading-relaxed text-muted-foreground">
               The person who clicks pays: $0.018 an hour for a small sandbox, billed by the second, and it stops itself
-              after an hour. Their sign-in stays encrypted on this server and never reaches a URL, a log or the
-              browser.
+              after an hour.
+            </p>
+            <p className="mt-4 max-w-sm text-[17px] leading-relaxed text-muted-foreground">
+              Their sign-in stays encrypted on this server and never reaches a URL, a log or the browser.
             </p>
           </div>
 
-          <div className="min-w-0 rounded-2xl bg-[rgb(5_10_34/0.78)] p-6 ring-1 ring-white/10 backdrop-blur-xl md:p-8">
-            <p className="text-[15px] text-white/65">What clicking the button asks boat for</p>
+          <div className="min-w-0 rounded-2xl bg-[oklch(0.2_0.05_266)] p-6 text-white shadow-[0_30px_60px_-34px_oklch(0.2_0.1_266/0.7)] md:p-8 dark:bg-card dark:shadow-[0_0_0_1px_var(--border)]">
+            <p className="text-[15px] text-white/60">What clicking the button asks boat for</p>
             <pre className="mt-5 overflow-x-auto font-mono text-[13.5px] leading-[1.9] text-white/90">
-              <span className="text-white/55">GET</span> boat.dev/api/boat/oauth2/authorize{"\n"}
+              <span className="text-white/50">GET</span> boat.dev/api/boat/oauth2/authorize{"\n"}
               {"  "}response_type=code{"\n"}
               {"  "}redirect_uri=run-on-boat.vercel.app/auth/callback{"\n"}
               {"  "}code_challenge_method=S256{"\n"}
@@ -80,29 +94,16 @@ export default function Home() {
               {BOAT_SCOPES.map((sc, i) => (
                 <span key={sc}>
                   {i === 0 ? "" : "        "}
-                  <span className="text-[oklch(0.82_0.1_250)]">{sc.padEnd(19)}</span>
-                  <span className="text-white/45"># {WHY[sc]}</span>
+                  <span className="text-[oklch(0.8_0.11_258)]">{sc.padEnd(19)}</span>
+                  <span className="text-white/40"># {WHY[sc]}</span>
                   {"\n"}
                 </span>
               ))}
             </pre>
-            <p className="mt-5 text-[15px] leading-relaxed text-white/65">
+            <p className="mt-5 text-[15px] leading-relaxed text-white/60">
               Nothing for their secrets, their other sandboxes or their agents. They can disconnect it any time; boat
               lists it as Launchpad.
             </p>
-          </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="runs" className="scroll-mt-4">
-        <div className="mx-auto max-w-6xl px-6 py-24 md:py-32">
-          <Heading title="It works out how to run it.">
-            Change the files below to see what it would do. The port is read from what the app actually opens, so it doesn&rsquo;t have to
-            be 3000. For anything unusual, add a <span className="font-mono text-[0.9em] text-foreground">.run-on-boat.json</span>.
-          </Heading>
-          <div className="mt-12">
-            <Detector />
           </div>
         </div>
       </section>
