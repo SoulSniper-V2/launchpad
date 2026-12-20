@@ -14,14 +14,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: { default: "Run on boat: one-click run button for READMEs", template: "%s · Run on boat" },
   description:
-    "Put a Run on boat button in your README. Whoever clicks it gets your repo cloned, started and served on a live URL, in a boat sandbox on their own account.",
+    "A one-click run button for READMEs and pull requests. Whoever clicks it gets your repo, or the exact commit of a PR, running live in a sandbox on their own boat or instabox account.",
   icons: { icon: "/icon.svg" },
   openGraph: {
     title: "Run on boat",
-    description: "Let anyone run your repo in one click, in a boat sandbox on their own account.",
+    description: "Let anyone run your repo, or any pull request, in one click, in a sandbox on their own account.",
     type: "website",
   },
-  twitter: { card: "summary", title: "Run on boat", creator: "@be_arsh" },
+  twitter: { card: "summary_large_image", title: "Run on boat", creator: "@be_arsh" },
 };
 
 export const viewport: Viewport = {
@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block" href="/#access">
                 Permissions
               </a>
-              <a className="rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground" href="https://github.com/SoulSniper-V2/run-on-boat">
+              <a className="rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground" href="https://github.com/SoulSniper-V2/launchpad">
                 GitHub
               </a>
               <ThemeToggle />
@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <a className="text-foreground underline-offset-4 hover:underline" href="https://boat.dev">boat</a>. An independent project, not made by boat or instabox.
               </span>
             </div>
-            <a className="underline-offset-4 hover:text-foreground hover:underline" href="https://github.com/SoulSniper-V2/run-on-boat">
+            <a className="underline-offset-4 hover:text-foreground hover:underline" href="https://github.com/SoulSniper-V2/launchpad">
               Source on GitHub
             </a>
           </div>
