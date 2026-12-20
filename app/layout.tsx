@@ -45,6 +45,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block" href="/#how">
                 How it works
               </a>
+              <a className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block" href="/#prs">
+                Pull requests
+              </a>
               <a className="hidden rounded-md px-3 py-2 text-muted-foreground transition-colors hover:text-foreground sm:block" href="/#access">
                 Permissions
               </a>

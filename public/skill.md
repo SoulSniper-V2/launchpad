@@ -26,6 +26,16 @@ Replace `owner/name`; keep everything else as it is.
 
 To pin a branch or tag, add `&ref=<branch-or-tag>` to the link.
 
+If the user also wants a button on every pull request, add the workflow that
+comments a "Try this PR" badge pinned to each PR's head commit:
+
+```bash
+curl -fsSL --create-dirs -o .github/workflows/try-this-pr.yml https://run-on-boat.vercel.app/try-this-pr.yml
+```
+
+It uses `pull_request_target` but never checks out or runs PR code, so it is
+safe on PRs from forks. Read it before committing.
+
 ## 3. Check that it will start
 
 The launcher looks at the repo root in this order and uses the first match:

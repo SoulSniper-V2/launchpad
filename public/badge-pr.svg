@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="32" viewBox="0 0 136 32" role="img" aria-label="Try this PR">
+  <title>Try this PR</title>
+  <rect width="136" height="32" rx="6" fill="#2d43c6"/>
+  <rect x="0.5" y="0.5" width="135" height="31" rx="5.5" fill="none" stroke="#000" stroke-opacity=".12"/>
+  <path d="M23 6h2v2h-2zM23 8h4v2h-4zM19 10h2v2h-2zM23 10h6v2h-6zM17 12h4v2h-4zM23 12h8v2h-8zM17 14h4v2h-4zM23 14h10v2h-10zM15 16h6v2h-6zM23 16h10v2h-10zM15 18h6v2h-6zM23 18h12v2h-12zM11 22h24v2h-24zM13 24h20v2h-20z" fill="#fff" shape-rendering="crispEdges"/>
+  <text x="42" y="20.5" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="-0.1">Try this PR</text>
+</svg>

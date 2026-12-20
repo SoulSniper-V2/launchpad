@@ -27,9 +27,11 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
       provider,
       repo: `${launch.owner}/${launch.name}`,
       ref: launch.ref,
+      pr: launch.pr ?? null,
       sandboxId: launch.sandboxId,
       size: launch.size,
       createdAt: launch.createdAt,
+      liveAt: launch.liveAt ?? null,
     };
     if (launch.deleted) return json({ ...base, phase: "deleted", message: "Sandbox deleted." });
 
@@ -56,7 +58,12 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
       }
       if (await acquireLock(`start:${launch.id}`, 120_000)) {
         try {
-          const extra = await driver.start(token, launch.sandboxId, { owner: launch.owner, name: launch.name, ref: launch.ref });
+          const extra = await driver.start(token, launch.sandboxId, {
+            owner: launch.owner,
+            name: launch.name,
+            ref: launch.ref,
+            pr: launch.pr ?? null,
+          });
           Object.assign(launch, extra, { started: true });
           await saveLaunch(launch);
         } catch (e) {
@@ -89,6 +96,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
           url = await driver.host(token, launch.sandboxId, status.port, Boolean(status.localOnly));
           launch.url = url;
           launch.port = status.port;
+          launch.liveAt ??= Date.now();
           await saveLaunch(launch);
         } finally {
           await releaseLock(`host:${launch.id}`);
@@ -103,6 +111,9 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
       phase,
       message: status.message || "Starting the launcher",
       kind: status.kind || null,
+      commit: status.commit || null,
+      subject: status.subject || null,
+      liveAt: launch.liveAt ?? null,
       start: status.start || null,
       port: status.port ?? null,
       localOnly: Boolean(status.localOnly),

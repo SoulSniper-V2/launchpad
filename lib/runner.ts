@@ -41,6 +41,9 @@ STATUS="$ROB/status.json"
 OWNER=${sq(repo.owner)}
 NAME=${sq(repo.name)}
 REF=${sq(repo.ref ?? "")}
+PR=${sq(repo.pr ? String(repo.pr) : "")}
+COMMIT=""
+SUBJECT=""
 APP="$HOME/app"
 DEFAULT_PORT=3000
 WAIT_SECS=900
@@ -77,8 +80,8 @@ fi
 
 status() {
   jq -nc --arg phase "$1" --arg message "$2" --arg port "\${3:-}" --arg local "\${4:-}" \\
-    --arg kind "$KIND" --arg start "$START_CMD" \\
-    '{phase:$phase,message:$message,port:(if $port=="" then null else ($port|tonumber) end),localOnly:($local=="1"),kind:$kind,start:$start,at:now}' \\
+    --arg kind "$KIND" --arg start "$START_CMD" --arg commit "$COMMIT" --arg subject "$SUBJECT" \\
+    '{phase:$phase,message:$message,port:(if $port=="" then null else ($port|tonumber) end),localOnly:($local=="1"),kind:$kind,start:$start,commit:$commit,subject:$subject,at:now}' \\
     > "$STATUS.tmp" && mv "$STATUS.tmp" "$STATUS"
   printf '\\n\\033[1m==> %s\\033[0m\\n' "$2"
 }
@@ -91,18 +94,40 @@ for d in "$HOME/.nvm" /usr/local/nvm /opt/nvm; do
 done
 
 # ---------- clone ----------
-status cloning "Cloning github.com/$OWNER/$NAME\${REF:+ @ $REF}"
 export GIT_TERMINAL_PROMPT=0
+URL="https://github.com/$OWNER/$NAME.git"
 rm -rf "$APP"
-if [ -n "$REF" ]; then
-  if ! git clone --depth 1 --recurse-submodules --shallow-submodules --branch "$REF" "https://github.com/$OWNER/$NAME.git" "$APP"; then
-    git clone "https://github.com/$OWNER/$NAME.git" "$APP" && git -C "$APP" checkout "$REF" \\
+if [ -n "$PR" ] || [[ "$REF" =~ ^[0-9a-f]{40}$ ]]; then
+  # A pull request (its head, or a pinned commit) or an exact commit. Fork
+  # PRs work too: GitHub keeps every PR's commits under refs/pull/<n>/head.
+  status cloning "Fetching github.com/$OWNER/$NAME\${PR:+ #$PR}\${REF:+ @ \${REF:0:7}}"
+  git init -q "$APP" && git -C "$APP" remote add origin "$URL" || fail "Could not set up the clone"
+  if [ -n "$REF" ]; then
+    git -C "$APP" fetch --depth 1 origin "$REF" \\
+      || { [ -n "$PR" ] && git -C "$APP" fetch origin "refs/pull/$PR/head"; } \\
+      || fail "Could not fetch commit \${REF:0:7} from $OWNER/$NAME. Is the repository public?"
+    git -C "$APP" -c advice.detachedHead=false checkout -q "$REF" \\
+      || fail "Commit \${REF:0:7} is not in $OWNER/$NAME\${PR:+ PR #$PR} any more."
+  else
+    git -C "$APP" fetch --depth 1 origin "refs/pull/$PR/head" \\
+      || fail "Could not fetch PR #$PR of $OWNER/$NAME. Is the repository public, and does the PR exist?"
+    git -C "$APP" -c advice.detachedHead=false checkout -q FETCH_HEAD || fail "Could not check out PR #$PR"
+  fi
+  git -C "$APP" submodule update --init --recursive --depth 1 || echo "Submodules could not be fetched"
+elif [ -n "$REF" ]; then
+  status cloning "Cloning github.com/$OWNER/$NAME @ $REF"
+  if ! git clone --depth 1 --recurse-submodules --shallow-submodules --branch "$REF" "$URL" "$APP"; then
+    git clone "$URL" "$APP" && git -C "$APP" checkout "$REF" \\
       || fail "Could not clone $OWNER/$NAME at $REF. Is the repository public, and does the ref exist?"
   fi
 else
-  git clone --depth 1 --recurse-submodules --shallow-submodules "https://github.com/$OWNER/$NAME.git" "$APP" \\
+  status cloning "Cloning github.com/$OWNER/$NAME"
+  git clone --depth 1 --recurse-submodules --shallow-submodules "$URL" "$APP" \\
     || fail "Could not clone $OWNER/$NAME. Is the repository public?"
 fi
+COMMIT="$(git -C "$APP" rev-parse HEAD 2>/dev/null)"
+SUBJECT="$(git -C "$APP" log -1 --format=%s 2>/dev/null | head -c 200)"
+echo "Commit: $COMMIT $SUBJECT"
 cd "$APP" || fail "Clone folder missing"
 
 # ---------- optional config ----------
@@ -308,6 +333,8 @@ export const statusCommand = [
 ].join("; ");
 
 export type RunnerStatus = {
+  commit?: string;
+  subject?: string;
   phase?: "cloning" | "detecting" | "installing" | "building" | "starting" | "ready" | "failed" | "exited";
   message?: string;
   port?: number | null;

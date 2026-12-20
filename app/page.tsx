@@ -3,6 +3,7 @@ import { Cta } from "@/components/cta";
 import { Detector } from "@/components/detector";
 import { Hero } from "@/components/hero";
 import { LaunchWindow } from "@/components/launch-window";
+import { PrSection } from "@/components/pr-section";
 import { BOAT_SCOPES, DEMO_REPO, INSTABOX_SCOPES, appUrl } from "@/lib/config";
 
 export const dynamic = "force-static";
@@ -60,7 +61,19 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="runs" className="scroll-mt-4 border-t">
+      <section id="prs" className="scroll-mt-4 border-t">
+        <div className="mx-auto max-w-6xl px-6 py-24 md:py-32">
+          <Heading title="And one for every pull request.">
+            A GitHub Action puts a Try this PR badge on each pull request, pinned to its latest commit. Reviewers click
+            it and see the change running live, without checking out the branch.
+          </Heading>
+          <div className="mt-12">
+            <PrSection origin={appUrl()} demoRepo={DEMO_REPO} />
+          </div>
+        </div>
+      </section>
+
+      <section id="runs" className="scroll-mt-4 border-t bg-muted/60">
         <div className="mx-auto max-w-6xl px-6 py-24 md:py-32">
           <Heading title="It works out how to run it.">
             Change the files below to see what it would do. The port is read from what the app actually opens, so it
@@ -73,7 +86,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="access" className="scroll-mt-4 border-t bg-muted/60">
+      <section id="access" className="scroll-mt-4 border-t">
         <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-16 md:py-32">
           <div>
             <h2 className={h2}>It runs on their account, not yours.</h2>

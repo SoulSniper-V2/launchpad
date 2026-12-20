@@ -11,6 +11,11 @@ type State = {
   provider?: "boat" | "instabox";
   repo?: string;
   ref?: string | null;
+  pr?: number | null;
+  commit?: string | null;
+  subject?: string | null;
+  createdAt?: number;
+  liveAt?: number | null;
   sandboxId?: string;
   size?: string;
   phase?: string;
@@ -55,6 +60,19 @@ function CopyLink({ text }: { text: string }) {
       {done ? "Copied" : "Copy link"}
     </button>
   );
+}
+
+// m:ss since the launch was created, ticking while it starts.
+function useElapsed(from: number | undefined, running: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [running]);
+  if (!from) return null;
+  const secs = Math.max(0, Math.round((now - from) / 1000));
+  return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
 }
 
 export default function LaunchView({ id }: { id: string }) {
@@ -121,6 +139,10 @@ export default function LaunchView({ id }: { id: string }) {
   const [owner, name] = (s.repo || "/").split("/");
   const onInstabox = s.provider === "instabox";
   const where = onInstabox ? "instabox" : "boat";
+  const elapsed = useElapsed(s.createdAt, !live && !TERMINAL.has(phase));
+  const liveIn = s.liveAt && s.createdAt ? Math.max(1, Math.round((s.liveAt - s.createdAt) / 1000)) : null;
+  const shownUrl = s.url ? s.url.replace(/\?_token=.*$/, "") : "";
+  const commit = s.commit || (s.ref && /^[0-9a-f]{40}$/.test(s.ref) ? s.ref : null);
 
   return (
     <>
@@ -131,17 +153,33 @@ export default function LaunchView({ id }: { id: string }) {
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               {owner && <img src={`https://avatars.githubusercontent.com/${owner}?s=64`} alt="" width={24} height={24} className="size-6 rounded-full border" />}
               <span>{owner || "…"}</span>
-              {s.ref && <span className="font-mono">· {s.ref}</span>}
+              {s.ref && !commit && <span className="font-mono">· {s.ref}</span>}
+              {commit && (
+                <a className="font-mono hover:text-foreground" href={`https://github.com/${s.repo}/commit/${commit}`}>
+                  · @ {commit.slice(0, 7)}
+                </a>
+              )}
             </div>
             <h1 className="mt-3 text-[clamp(2rem,5vw,3.25rem)] leading-[1.03] font-medium tracking-[-0.035em] break-words">
               {s.repo ? <a className="hover:underline hover:decoration-2 hover:underline-offset-8" href={`https://github.com/${s.repo}`}>{name}</a> : "Launching"}
+              {s.pr && (
+                <a className="text-muted-foreground hover:text-foreground" href={`https://github.com/${s.repo}/pull/${s.pr}`}>
+                  {" "}#{s.pr}
+                </a>
+              )}
             </h1>
+            {s.subject && <p className="mt-2 truncate font-mono text-sm text-muted-foreground">{s.subject}</p>}
             <p className={cn("mt-4 min-h-7 text-[17px]", failed ? "text-destructive" : "text-muted-foreground")} aria-live="polite">
               {live
                 ? phase === "exited"
                   ? "The app stopped. The link stays up while the sandbox runs."
-                  : `It's live, in a sandbox on your ${where} account.`
+                  : liveIn
+                    ? `Live in ${liveIn} s, in a sandbox on your ${where} account.`
+                    : `It's live, in a sandbox on your ${where} account.`
                 : httpError || s.message || "Starting your sandbox"}
+              {elapsed && !live && !TERMINAL.has(phase) && (
+                <span className="ml-3 font-mono text-sm text-muted-foreground/70 tabular-nums">{elapsed}</span>
+              )}
             </p>
 
             <ol className="mt-8 grid grid-cols-6 gap-1.5" aria-label="Progress">
@@ -168,9 +206,14 @@ export default function LaunchView({ id }: { id: string }) {
               })}
             </ol>
             {live && (
-              <p className="mt-6 truncate font-mono text-sm text-muted-foreground">
-                {s.url!.replace(/\?_token=.*$/, "")}
-              </p>
+              <a
+                href={s.url!}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-8 block truncate font-mono text-[clamp(1rem,2.2vw,1.35rem)] tracking-[-0.01em] text-foreground underline decoration-border decoration-2 underline-offset-[6px] hover:decoration-primary"
+              >
+                {shownUrl}
+              </a>
             )}
           </div>
 
@@ -192,6 +235,39 @@ export default function LaunchView({ id }: { id: string }) {
           )}
         </div>
       </section>
+
+      {live && phase === "ready" && (
+        <section className="border-t bg-muted/40">
+          <div className="mx-auto max-w-6xl px-6 py-14 md:py-20">
+            <figure className="overflow-hidden rounded-xl border bg-card shadow-[0_30px_60px_-40px_color-mix(in_oklch,var(--foreground)_40%,transparent)]">
+              <div className="flex items-center gap-3 border-b px-4 py-2.5">
+                <span className="flex gap-1.5" aria-hidden>
+                  <span className="size-2.5 rounded-full bg-border" />
+                  <span className="size-2.5 rounded-full bg-border" />
+                  <span className="size-2.5 rounded-full bg-border" />
+                </span>
+                <span className="min-w-0 flex-1 truncate rounded-md bg-muted px-3 py-1 text-center font-mono text-xs text-muted-foreground">
+                  {shownUrl}
+                </span>
+                <a href={s.url!} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground" aria-label="Open in a new tab">
+                  <ExternalLink className="size-4" />
+                </a>
+              </div>
+              <iframe
+                src={s.url!}
+                title={`${s.repo} running live`}
+                className="block h-[min(640px,70vh)] w-full bg-white"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
+                referrerPolicy="no-referrer"
+              />
+            </figure>
+            <p className="mt-3 text-sm text-muted-foreground">
+              The app, running right now{commit ? ` at ${commit.slice(0, 7)}` : ""}. If the preview stays blank, the app may not allow
+              being framed: open it in a new tab.
+            </p>
+          </div>
+        </section>
+      )}
 
       <section className="border-t">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:py-20">

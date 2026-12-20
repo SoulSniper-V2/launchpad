@@ -10,7 +10,19 @@ A "Deploy to Vercel"-style button for GitHub READMEs. Whoever clicks it signs in
 [![Run on boat](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=OWNER/REPO)
 ```
 
-Add `&ref=branch-or-tag` to pin a branch, tag or commit.
+Add `&ref=branch-or-tag` to pin a branch or tag, or `&sha=<commit>` to pin an exact commit.
+
+## Try this PR
+
+[![Try this PR](https://run-on-boat.vercel.app/badge-pr.svg)](https://run-on-boat.vercel.app/#prs)
+
+Every pull request can get its own button. It runs that PR's exact commit, live, so reviewers see the change without checking out the branch:
+
+```bash
+curl -fsSL --create-dirs -o .github/workflows/try-this-pr.yml https://run-on-boat.vercel.app/try-this-pr.yml
+```
+
+Commit that file. On each PR (forks included) a GitHub Action comments a **Try this PR** badge pinned to the head commit, and moves it on every push. It only comments and never runs the PR's code itself, which is why `pull_request_target` is safe for it. Or link a PR by hand: `/run?repo=owner/name&pr=12`, optionally with `&sha=<commit>`. The launch page shows the repo, PR and commit it runs; the [demo app](https://github.com/SoulSniper-V2/run-on-boat-demo) prints its commit too.
 
 **Or ask a coding agent:** paste `Add a Run on boat button to this repo's README. Follow https://run-on-boat.vercel.app/skill.md` into Claude Code, Codex or boat's own agent. [skill.md](public/skill.md) tells it how to add the button and check the repo will start.
 

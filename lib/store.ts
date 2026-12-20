@@ -156,6 +156,7 @@ export type Launch = {
   owner: string;
   name: string;
   ref: string | null;
+  pr?: number | null;
   size: string;
   sandboxId: string;
   createdAt: number;
@@ -164,6 +165,7 @@ export type Launch = {
   url?: string;
   deleted?: boolean;
   hostSuffix?: string; // instabox: the domain its public ports live on
+  liveAt?: number; // when its URL was first published
 };
 
 const LAUNCH_TTL = 14 * DAY;

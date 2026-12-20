@@ -15,8 +15,8 @@ export async function POST(req: NextRequest) {
   const sid = await currentSessionId();
   if (!sid) return json({ error: "not_signed_in", message: signInMessage(await lastProvider()) }, 401);
 
-  const body = (await req.json().catch(() => ({}))) as { repo?: string; ref?: string; size?: string };
-  const repo = parseRepo(body.repo, body.ref);
+  const body = (await req.json().catch(() => ({}))) as { repo?: string; ref?: string; pr?: number | string; sha?: string; size?: string };
+  const repo = parseRepo(body.repo, body.ref, body.pr, body.sha);
   if (!repo) return json({ error: "bad_repo", message: "That is not a GitHub repository (owner/name)." }, 400);
 
   try {
@@ -33,6 +33,7 @@ export async function POST(req: NextRequest) {
       owner: repo.owner,
       name: repo.name,
       ref: repo.ref,
+      pr: repo.pr ?? null,
       size: box.size,
       sandboxId: box.sandboxId,
       createdAt: Date.now(),

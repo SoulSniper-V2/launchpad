@@ -9,11 +9,20 @@ import type { Provider } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 type Info = { description: string | null; stargazers_count: number; language: string | null };
+type PullInfo = {
+  title: string;
+  state: string;
+  merged_at: string | null;
+  html_url: string;
+  user: { login: string } | null;
+  head: { sha: string };
+};
 
 type Props = {
   owner: string;
   name: string;
   gitRef: string | null;
+  pr: number | null;
   providers: Provider[];
   provider: Provider | null;
   login: string | null;
@@ -29,13 +38,14 @@ const signIn = (p: Provider, next: string) => `/auth/login?provider=${p}&next=${
 const boatBtn =
   "inline-flex h-12 items-center gap-2.5 rounded-md bg-primary px-5 text-[15px] font-medium text-primary-foreground shadow-[0_12px_30px_-12px_color-mix(in_oklch,var(--primary)_70%,transparent)] transition-[filter,scale] duration-150 ease-out hover:brightness-110 active:scale-[0.97] disabled:opacity-60";
 
-export default function RunView({ owner, name, gitRef, providers, provider, login, next, authError }: Props) {
+export default function RunView({ owner, name, gitRef, pr, providers, provider, login, next, authError }: Props) {
   const configured = providers.length > 0;
   const signedIn = Boolean(login && provider);
   const boat = useRef<HTMLElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [missing, setMissing] = useState(false);
+  const [pull, setPull] = useState<PullInfo | null>(null);
   const [size, setSize] = useState<"small" | "default">("small");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ message: string; actionUrl?: string; actionLabel?: string } | null>(
@@ -53,6 +63,17 @@ export default function RunView({ owner, name, gitRef, providers, provider, logi
       .catch(() => {});
   }, [owner, name]);
 
+  useEffect(() => {
+    if (!pr) return;
+    fetch(`https://api.github.com/repos/${owner}/${name}/pulls/${pr}`, { headers: { accept: "application/vnd.github+json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => j && setPull(j))
+      .catch(() => {});
+  }, [owner, name, pr]);
+
+  const pinned = gitRef && /^[0-9a-f]{40}$/.test(gitRef) ? gitRef : null;
+  const moved = pinned && pull && pull.head.sha !== pinned ? pull.head.sha : null;
+
   async function launch() {
     setBusy(true);
     setError(null);
@@ -60,7 +81,7 @@ export default function RunView({ owner, name, gitRef, providers, provider, logi
       const r = await fetch("/api/launch", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ repo: `${owner}/${name}`, ref: gitRef, size }),
+        body: JSON.stringify({ repo: `${owner}/${name}`, ref: gitRef, pr, size }),
       });
       const j = await r.json();
       if (r.status === 401) {
@@ -95,15 +116,49 @@ export default function RunView({ owner, name, gitRef, providers, provider, logi
                 </span>
               )}
             </div>
-            <h1 className="mt-4 text-[clamp(2.2rem,6vw,3.5rem)] leading-[1.02] font-medium tracking-[-0.035em] break-words">
-              <a href={`https://github.com/${owner}/${name}`} className="hover:underline hover:decoration-2 hover:underline-offset-8">{name}</a>
-            </h1>
-            {gitRef && (
-              <p className="mt-2 font-mono text-sm text-muted-foreground">at {gitRef}</p>
+            {pr ? (
+              <>
+                <h1 className="mt-4 text-[clamp(2rem,5vw,3rem)] leading-[1.05] font-medium tracking-[-0.035em] text-balance break-words">
+                  <a href={`https://github.com/${owner}/${name}/pull/${pr}`} className="hover:underline hover:decoration-2 hover:underline-offset-8">
+                    {pull?.title ?? `${name} #${pr}`}
+                  </a>
+                </h1>
+                <p className="mt-3 font-mono text-sm text-muted-foreground">
+                  {name} #{pr}
+                  {pull?.user && <> by @{pull.user.login}</>}
+                  {(pinned || pull) && (
+                    <>
+                      {" "}· @ <span className="text-foreground">{(pinned ?? pull!.head.sha).slice(0, 7)}</span>
+                    </>
+                  )}
+                  {pull && pull.state !== "open" && <> · {pull.merged_at ? "merged" : "closed"}</>}
+                </p>
+                <p className="mt-5 text-[17px] leading-relaxed text-pretty text-muted-foreground">
+                  {pinned
+                    ? "This runs the exact commit the link was made for, in a fresh sandbox. Nothing to check out."
+                    : "This runs the pull request\u2019s latest commit, in a fresh sandbox. Nothing to check out."}
+                  {moved && (
+                    <>
+                      {" "}The PR has moved on to <span className="font-mono text-foreground">{moved.slice(0, 7)}</span>.{" "}
+                      <a className="text-foreground underline underline-offset-4" href={`/run?repo=${owner}/${name}&pr=${pr}&sha=${moved}`}>
+                        Run that instead
+                      </a>
+                      .
+                    </>
+                  )}
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 className="mt-4 text-[clamp(2.2rem,6vw,3.5rem)] leading-[1.02] font-medium tracking-[-0.035em] break-words">
+                  <a href={`https://github.com/${owner}/${name}`} className="hover:underline hover:decoration-2 hover:underline-offset-8">{name}</a>
+                </h1>
+                {gitRef && <p className="mt-2 font-mono text-sm text-muted-foreground">at {pinned ? gitRef.slice(0, 7) : gitRef}</p>}
+                <p className="mt-5 text-[17px] leading-relaxed text-pretty text-muted-foreground">
+                  {info?.description ?? (missing ? "GitHub doesn\u2019t show this repository publicly. Only public repos can run." : "\u00a0")}
+                </p>
+              </>
             )}
-            <p className="mt-5 text-[17px] leading-relaxed text-pretty text-muted-foreground">
-              {info?.description ?? (missing ? "GitHub doesn't show this repository publicly. Only public repos can run." : " ")}
-            </p>
 
             <div className="mt-8 border-t pt-6">
               {!configured ? (
@@ -174,7 +229,7 @@ export default function RunView({ owner, name, gitRef, providers, provider, logi
               ) : signedIn ? (
                 <button ref={boat as React.RefObject<HTMLButtonElement>} className={boatBtn} onClick={launch} disabled={busy}>
                   <Sail size={8} />
-                  {busy ? "Starting a sandbox…" : "Launch in my sandbox"}
+                  {busy ? "Starting a sandbox…" : pr ? "Run this PR" : "Launch in my sandbox"}
                 </button>
               ) : (
                 <>

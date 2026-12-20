@@ -8,12 +8,13 @@ import RunView from "./RunView";
 
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: Promise<{ repo?: string; ref?: string; auth_error?: string }> };
+type Props = { searchParams: Promise<{ repo?: string; ref?: string; pr?: string; sha?: string; auth_error?: string }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const sp = await searchParams;
-  const repo = parseRepo(sp.repo, sp.ref);
-  return { title: repo ? `Run ${repoSlug(repo)}` : "Run a repo" };
+  const repo = parseRepo(sp.repo, sp.ref, sp.pr, sp.sha);
+  if (!repo) return { title: "Run a repo" };
+  return { title: repo.pr ? `Try ${repoSlug(repo)} #${repo.pr}` : `Run ${repoSlug(repo)}` };
 }
 
 const AUTH_ERRORS: Record<string, string> = {
@@ -28,7 +29,7 @@ const AUTH_ERRORS: Record<string, string> = {
 
 export default async function RunPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const repo = parseRepo(sp.repo, sp.ref);
+  const repo = parseRepo(sp.repo, sp.ref, sp.pr, sp.sha);
 
   if (!repo) {
     return (
@@ -50,6 +51,7 @@ export default async function RunPage({ searchParams }: Props) {
       owner={repo.owner}
       name={repo.name}
       gitRef={repo.ref}
+      pr={repo.pr ?? null}
       providers={configuredProviders()}
       provider={cur ? providerOf(cur.session) : null}
       login={cur?.session.login ?? null}
