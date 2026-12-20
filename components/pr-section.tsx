@@ -47,8 +47,8 @@ export function PrSection({ origin, demoRepo }: { origin: string; demoRepo: stri
           <pre className="px-4 py-4 font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap text-foreground/90">{install}</pre>
         </div>
         <p className="px-1 text-sm leading-relaxed text-muted-foreground">
-          Run it at the root of your repo and commit the file. It only comments, so it runs safely on PRs from forks
-          too. Or link any PR by hand:{" "}
+          Run it at the root of your repo and commit the file. It only comments, and never runs the PR&rsquo;s code;
+          on PRs from forks the link shows in the check&rsquo;s summary. Or link any PR by hand:{" "}
           <span className="font-mono text-[0.92em] whitespace-nowrap text-foreground">/run?repo=owner/name&amp;pr=12</span>.{" "}
           <a className="text-foreground underline underline-offset-4" href={`${origin}/try-this-pr.yml`}>
             Read the workflow

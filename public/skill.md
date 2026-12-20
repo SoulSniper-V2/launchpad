@@ -33,8 +33,9 @@ comments a "Try this PR" badge pinned to each PR's head commit:
 curl -fsSL --create-dirs -o .github/workflows/try-this-pr.yml https://run-on-boat.vercel.app/try-this-pr.yml
 ```
 
-It uses `pull_request_target` but never checks out or runs PR code, so it is
-safe on PRs from forks. Read it before committing.
+It never checks out or runs PR code. On PRs from forks the token is read-only,
+so the link appears in the check's summary instead of a comment. Read it before
+committing.
 
 ## 3. Check that it will start
 

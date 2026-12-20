@@ -22,7 +22,7 @@ Every pull request can get its own button. It runs that PR's exact commit, live,
 curl -fsSL --create-dirs -o .github/workflows/try-this-pr.yml https://run-on-boat.vercel.app/try-this-pr.yml
 ```
 
-Commit that file. On each PR (forks included) a GitHub Action comments a **Try this PR** badge pinned to the head commit, and moves it on every push. It only comments and never runs the PR's code itself, which is why `pull_request_target` is safe for it. Or link a PR by hand: `/run?repo=owner/name&pr=12`, optionally with `&sha=<commit>`. The launch page shows the repo, PR and commit it runs; the [demo app](https://github.com/SoulSniper-V2/run-on-boat-demo) prints its commit too.
+Commit that file. On each PR a GitHub Action comments a **Try this PR** badge pinned to the head commit, and moves it on every push. It never checks out or runs the PR's code. It uses the plain `pull_request` event (GitHub restricts `pull_request_target` on public repos), so on PRs from forks, whose token is read-only, the link shows in the check's summary instead of a comment. Or link a PR by hand: `/run?repo=owner/name&pr=12`, optionally with `&sha=<commit>`. The launch page shows the repo, PR and commit it runs; the [demo app](https://github.com/SoulSniper-V2/run-on-boat-demo) prints its commit too.
 
 **Or ask a coding agent:** paste `Add a Run on boat button to this repo's README. Follow https://run-on-boat.vercel.app/skill.md` into Claude Code, Codex or boat's own agent. [skill.md](public/skill.md) tells it how to add the button and check the repo will start.
 
