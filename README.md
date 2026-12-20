@@ -31,7 +31,7 @@ Commit that file. On each PR a GitHub Action comments a **Try this PR** badge pi
 1. `/run?repo=owner/name` shows the repo and **Sign in with boat** / **Sign in with instabox** (OAuth 2 with PKCE).
 2. They click **Launch**. A sandbox is created on *their* account, and they pay for its compute (instabox's free plan runs one at no cost). It gets none of their secrets, credentials or account access (`noEnv` on boat; no Secrets on instabox). It stops by itself after 1 hour on boat, and is deleted after 1 hour on instabox.
 3. A small launcher script runs inside the sandbox. It clones the repo, works out how to run it, installs, builds, starts it, and watches which port it listens on.
-4. That port is published (boat's `host` API, or a private instabox port), and the page shows the live URL, the log, and a link to the sandbox in the provider's dashboard.
+4. That port is published (boat's `host` API, or an instabox port at an unguessable address), and the page shows the live URL, the app itself in a preview, the log, and a link to the sandbox in the provider's dashboard.
 
 ## What it can run
 

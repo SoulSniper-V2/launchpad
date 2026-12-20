@@ -173,20 +173,16 @@ export const instabox: Driver = {
   },
 
   async host(token, id, port) {
-    // A private port, like boat's: only links that carry its token open it.
-    const publish = (body: Record<string, unknown>) =>
-      api<PublicPort>(token, `${mPath(id)}/ports`, { method: "POST", body: { port, name: "Run on boat", ...body } });
-    let p: PublicPort;
-    try {
-      p = await publish({ access: "private" });
-      // Already published (a lost answer): its token is only shown on
-      // create or rotate.
-      if (p.access === "private" && !p.tokenUrl) p = await publish({ access: "private", rotateToken: true });
-    } catch (e) {
-      if (!isCode(e, "private_ports_unavailable", "feature_disabled", "permission_denied")) throw e;
-      p = await publish({ access: "public" });
-    }
-    return p.tokenUrl || p.url;
+    // A public port. A private one opens through a SameSite=Lax cookie that
+    // browsers never send inside a cross-site iframe, so the launch page's
+    // live preview could not show it. The address (3000-<26 random
+    // characters>) is as hard to guess as a token, and the sandbox is
+    // deleted within the hour.
+    const p = await api<PublicPort>(token, `${mPath(id)}/ports`, {
+      method: "POST",
+      body: { port, name: "Run on boat", access: "public" },
+    });
+    return p.url;
   },
 
   async remove(token, id) {
