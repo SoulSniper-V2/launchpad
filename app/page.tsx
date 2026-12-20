@@ -3,7 +3,7 @@ import { Cta } from "@/components/cta";
 import { Detector } from "@/components/detector";
 import { Hero } from "@/components/hero";
 import { LaunchWindow } from "@/components/launch-window";
-import { BOAT_SCOPES, DEMO_REPO, appUrl } from "@/lib/config";
+import { BOAT_SCOPES, DEMO_REPO, INSTABOX_SCOPES, appUrl } from "@/lib/config";
 
 export const dynamic = "force-static";
 
@@ -14,6 +14,9 @@ const WHY: Record<string, string> = {
   exec: "clone, install and start the repo",
   host: "publish its port on on.boat.dev",
   "sandbox.delete-own": "delete it, when they ask",
+  "machines:read": "see when it's ready",
+  "machines:write": "start it, run the repo, publish its port",
+  "machines:delete": "delete it, when they ask",
 };
 
 const h2 = "max-w-[16ch] text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.05] font-medium tracking-[-0.035em]";
@@ -73,10 +76,10 @@ export default function Home() {
       <section id="access" className="scroll-mt-4 border-t bg-muted/60">
         <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-16 md:py-32">
           <div>
-            <h2 className={h2}>It runs on their boat account, not yours.</h2>
+            <h2 className={h2}>It runs on their account, not yours.</h2>
             <p className="mt-5 max-w-sm text-[17px] leading-relaxed text-muted-foreground">
-              The person who clicks pays: $0.018 an hour for a small sandbox, billed by the second, and it stops itself
-              after an hour.
+              The person who clicks pays: $0.018 an hour for a small boat sandbox, billed by the second, or nothing on
+              instabox&rsquo;s free plan. Either way it stops itself after an hour.
             </p>
             <p className="mt-4 max-w-sm text-[17px] leading-relaxed text-muted-foreground">
               Their sign-in stays encrypted on this server and never reaches a URL, a log or the browser.
@@ -104,6 +107,24 @@ export default function Home() {
               Nothing for their secrets, their other sandboxes or their agents. They can disconnect it any time; boat
               lists it as Launchpad.
             </p>
+            <div className="mt-7 border-t border-white/10 pt-6">
+              <p className="text-[15px] text-white/60">Or, signing in with instabox</p>
+              <pre className="mt-4 overflow-x-auto font-mono text-[13.5px] leading-[1.9] text-white/90">
+                {"  "}scope=
+                {INSTABOX_SCOPES.map((sc, i) => (
+                  <span key={sc}>
+                    {i === 0 ? "" : "        "}
+                    <span className="text-[oklch(0.8_0.11_258)]">{sc.padEnd(19)}</span>
+                    <span className="text-white/40"># {WHY[sc]}</span>
+                    {"\n"}
+                  </span>
+                ))}
+              </pre>
+              <p className="mt-4 text-[15px] leading-relaxed text-white/60">
+                instabox&rsquo;s scopes are broader, so the limits live in the sandbox instead: none of their secrets go
+                in, and it is deleted after an hour.
+              </p>
+            </div>
           </div>
         </div>
       </section>

@@ -19,7 +19,18 @@ function sq(s: string): string {
   return `'${s.replace(/'/g, `'\\''`)}'`;
 }
 
-export function runnerScript(repo: RepoSpec): string {
+export type RunnerOptions = {
+  // The domain the app is served on, as a Vite allowed host (".on.boat.dev").
+  hostSuffix?: string;
+  // Start the launcher with nohup and return, for providers whose commands
+  // have no detached mode (instabox).
+  background?: boolean;
+};
+
+const HOST_SUFFIX = /^\.[a-z0-9.-]{3,200}$/;
+
+export function runnerScript(repo: RepoSpec, opts: RunnerOptions = {}): string {
+  const hostSuffix = opts.hostSuffix && HOST_SUFFIX.test(opts.hostSuffix) ? opts.hostSuffix : "";
   return `#!/usr/bin/env bash
 # Run on boat launcher. Source: https://github.com/SoulSniper-V2/run-on-boat
 set -uo pipefail
@@ -36,6 +47,33 @@ WAIT_SECS=900
 KIND=""
 START_CMD=""
 exec >>"$LOG" 2>&1
+
+need() { command -v "$1" >/dev/null 2>&1; }
+
+# ---------- tools ----------
+# boat sandboxes have everything; other images may lack jq, ss or git.
+MISSING=""
+need jq || MISSING="$MISSING jq"
+need ss || MISSING="$MISSING iproute2"
+need git || MISSING="$MISSING git"
+need ps || MISSING="$MISSING procps"
+need curl || MISSING="$MISSING curl"
+if [ -n "$MISSING" ]; then
+  printf '{"phase":"provisioning","message":"Installing tools"}' > "$STATUS"
+  printf '\\n\\033[1m==> Installing%s\\033[0m\\n' "$MISSING"
+  SUDO=""; [ "$(id -u)" != 0 ] && SUDO="sudo -n"
+  if need apt-get; then
+    $SUDO apt-get update -qq && DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq --no-install-recommends $MISSING
+  elif need apk; then
+    $SUDO apk add --no-cache $MISSING
+  elif need dnf; then
+    $SUDO dnf install -y $MISSING
+  fi
+fi
+if ! need jq || ! need git; then
+  printf '{"phase":"failed","message":"This sandbox has no jq or git and could not install them."}' > "$STATUS"
+  exit 1
+fi
 
 status() {
   jq -nc --arg phase "$1" --arg message "$2" --arg port "\${3:-}" --arg local "\${4:-}" \\
@@ -90,7 +128,7 @@ export PORT="\${C_PORT:-$DEFAULT_PORT}"
 export HOST="\${HOST:-0.0.0.0}"
 export BROWSER=none
 export NEXT_TELEMETRY_DISABLED=1
-export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=".on.boat.dev"
+${hostSuffix ? `export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=${sq(hostSuffix)}` : ""}
 export DANGEROUSLY_DISABLE_HOST_CHECK=true
 export WDS_SOCKET_PORT=0
 
@@ -115,6 +153,13 @@ elif [ -f package.json ]; then
   NODE_WANT="$C_NODE"
   [ -z "$NODE_WANT" ] && [ -f .nvmrc ] && NODE_WANT="$(tr -d ' \\r\\n' < .nvmrc)"
   [ -z "$NODE_WANT" ] && [ -f .node-version ] && NODE_WANT="$(tr -d ' \\r\\n' < .node-version)"
+  if ! need node && ! command -v nvm >/dev/null 2>&1; then
+    status installing "Installing Node"
+    export NVM_DIR="$HOME/.nvm"
+    curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | PROFILE=/dev/null bash \\
+      && . "$NVM_DIR/nvm.sh" && nvm install "\${NODE_WANT:---lts}" \\
+      || fail "This sandbox has no Node, and installing it failed."
+  fi
   if [ -n "$NODE_WANT" ] && command -v nvm >/dev/null 2>&1; then
     status installing "Installing Node $NODE_WANT"
     nvm install "$NODE_WANT" || echo "nvm could not install $NODE_WANT, using $(node -v)"
@@ -147,7 +192,9 @@ elif [ -f Dockerfile ]; then
   KIND="docker"
   EXPOSED="$(grep -iE '^[[:space:]]*EXPOSE[[:space:]]' Dockerfile | head -1 | grep -oE '[0-9]+' | head -1)"
   [ -z "$C_PORT" ] && PORT="\${EXPOSED:-8080}"
-  HOST_PORT="$(free_port "$PORT")"
+  # Hosts only publish ports from 1024 up.
+  HOST_PORT="$PORT"; [ "$HOST_PORT" -lt 1024 ] && HOST_PORT=$((HOST_PORT + 8000))
+  HOST_PORT="$(free_port "$HOST_PORT")"
   BUILD="docker build -t rob-app ."
   START_CMD="docker run --rm --name rob-app -p $HOST_PORT:$PORT -e PORT=$PORT -e HOST=0.0.0.0 rob-app"
 elif [ -f docker-compose.yml ] || [ -f docker-compose.yaml ] || [ -f compose.yml ] || [ -f compose.yaml ]; then
@@ -164,6 +211,7 @@ echo "Kind: $KIND"
 echo "Start: $START_CMD"
 
 if [ "$KIND" = docker ] || [ "$KIND" = compose ] || [[ "$START_CMD" == *docker* ]]; then
+  need docker || fail "This repo runs with Docker, and this sandbox has no Docker."
   status installing "Waiting for Docker"
   for i in $(seq 1 90); do docker info >/dev/null 2>&1 && break; sleep 1; done
 fi
@@ -203,7 +251,7 @@ for i in $(seq 1 $((WAIT_SECS / 2))); do
     while IFS= read -r addr; do
       [ -z "$addr" ] && continue
       p="$(port_of "$addr")"
-      case " 22 5900 5901 6080 " in *" $p "*) continue;; esac
+      case " 22 5900 5901 6080 6768 " in *" $p "*) continue;; esac
       pid="$(echo "$NOW" | awk -v a="$addr" '$4==a' | grep -oE 'pid=[0-9]+' | head -1 | cut -d= -f2)"
       sid=""; [ -n "$pid" ] && sid="$(ps -o sid= -p "$pid" 2>/dev/null | tr -d ' ')"
       if [ -n "$sid" ] && [ "$sid" = "$APP_SID" ]; then OWNED="$OWNED $p"; else OTHER="$OTHER $p"; fi
@@ -239,13 +287,15 @@ status exited "The app stopped (exit code $CODE)." "$FOUND" "$LOCAL_ONLY"
 
 // The single command that installs the launcher and starts it in the
 // background. Base64 keeps quoting simple and needs no file.write scope.
-export function startCommand(repo: RepoSpec): string {
-  const b64 = Buffer.from(runnerScript(repo), "utf8").toString("base64");
+export function startCommand(repo: RepoSpec, opts: RunnerOptions = {}): string {
+  const b64 = Buffer.from(runnerScript(repo, opts), "utf8").toString("base64");
   return [
     `mkdir -p ${ROB_DIR}`,
     `printf %s '${b64}' | base64 -d > ${ROB_DIR}/run.sh`,
     `chmod +x ${ROB_DIR}/run.sh`,
-    `exec bash ${ROB_DIR}/run.sh`,
+    opts.background
+      ? `{ setsid nohup bash ${ROB_DIR}/run.sh > /dev/null 2>&1 < /dev/null & }`
+      : `exec bash ${ROB_DIR}/run.sh`,
   ].join(" && ");
 }
 

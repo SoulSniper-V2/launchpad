@@ -8,6 +8,7 @@ import { Wake } from "@/components/wake";
 import { cn } from "@/lib/utils";
 
 type State = {
+  provider?: "boat" | "instabox";
   repo?: string;
   ref?: string | null;
   sandboxId?: string;
@@ -118,6 +119,8 @@ export default function LaunchView({ id }: { id: string }) {
   const live = (phase === "ready" || phase === "exited") && !!s.url;
   const current = live ? STEPS.length - 1 : Math.max(reached, stepIndex(phase));
   const [owner, name] = (s.repo || "/").split("/");
+  const onInstabox = s.provider === "instabox";
+  const where = onInstabox ? "instabox" : "boat";
 
   return (
     <>
@@ -137,7 +140,7 @@ export default function LaunchView({ id }: { id: string }) {
               {live
                 ? phase === "exited"
                   ? "The app stopped. The link stays up while the sandbox runs."
-                  : "It's live, in a sandbox on your boat account."
+                  : `It's live, in a sandbox on your ${where} account.`
                 : httpError || s.message || "Starting your sandbox"}
             </p>
 
@@ -235,7 +238,7 @@ export default function LaunchView({ id }: { id: string }) {
                 ["Sandbox", s.sandboxId ? <code className="font-mono">{s.sandboxId}</code> : "…"],
                 ["Size", s.size ?? "…"],
                 ["Port", s.port ?? "…"],
-                ["Stops", s.archiveAfter && phase !== "deleted" ? new Date(s.archiveAfter).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "…"],
+                [onInstabox ? "Ends" : "Stops", s.archiveAfter && phase !== "deleted" ? new Date(s.archiveAfter).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "…"],
               ].map(([k, v]) => (
                 <div key={k as string} className="flex justify-between gap-4 py-2.5">
                   <dt className="text-muted-foreground">{k}</dt>
@@ -245,13 +248,21 @@ export default function LaunchView({ id }: { id: string }) {
             </dl>
             <a
               className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
-              href="https://boat.dev/dashboard?tab=sandboxes"
+              href={onInstabox ? "https://dashboard.instabox.sh" : "https://boat.dev/dashboard?tab=sandboxes"}
               target="_blank"
               rel="noreferrer"
             >
-              Open it in boat for the desktop, SSH or stop <ExternalLink className="size-3.5" />
+              {onInstabox ? "Open it in instabox for the terminal, desktop or SSH" : "Open it in boat for the desktop, SSH or stop"}{" "}
+              <ExternalLink className="size-3.5" />
             </a>
-            {s.sandboxId && (
+            {s.sandboxId && onInstabox && (
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                From the instabox CLI, <code className="font-mono text-foreground">instabox ssh {s.sandboxId}</code> opens a
+                shell (the code is in <code className="font-mono text-foreground">~/app</code>). It pauses after 30 idle
+                minutes, and opening the link wakes it.
+              </p>
+            )}
+            {s.sandboxId && !onInstabox && (
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
                 From the boat CLI, <code className="font-mono text-foreground">boat ssh {s.sandboxId}</code> opens a shell (the
                 code is in <code className="font-mono text-foreground">~/app</code>), and{" "}

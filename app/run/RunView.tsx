@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Sail } from "@/components/logo";
 import { Wake } from "@/components/wake";
+import type { Provider } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 type Info = { description: string | null; stargazers_count: number; language: string | null };
@@ -13,23 +14,33 @@ type Props = {
   owner: string;
   name: string;
   gitRef: string | null;
-  configured: boolean;
+  providers: Provider[];
+  provider: Provider | null;
   login: string | null;
   next: string;
   authError: string | null;
 };
 
+const outlineBtn =
+  "inline-flex h-12 items-center gap-2.5 rounded-md border bg-background px-5 text-[15px] font-medium transition-[background-color,scale] duration-150 ease-out hover:bg-secondary active:scale-[0.97]";
+
+const signIn = (p: Provider, next: string) => `/auth/login?provider=${p}&next=${encodeURIComponent(next)}`;
+
 const boatBtn =
   "inline-flex h-12 items-center gap-2.5 rounded-md bg-primary px-5 text-[15px] font-medium text-primary-foreground shadow-[0_12px_30px_-12px_color-mix(in_oklch,var(--primary)_70%,transparent)] transition-[filter,scale] duration-150 ease-out hover:brightness-110 active:scale-[0.97] disabled:opacity-60";
 
-export default function RunView({ owner, name, gitRef, configured, login, next, authError }: Props) {
+export default function RunView({ owner, name, gitRef, providers, provider, login, next, authError }: Props) {
+  const configured = providers.length > 0;
+  const signedIn = Boolean(login && provider);
   const boat = useRef<HTMLElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [missing, setMissing] = useState(false);
   const [size, setSize] = useState<"small" | "default">("small");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ message: string; actionUrl?: string } | null>(authError ? { message: authError } : null);
+  const [error, setError] = useState<{ message: string; actionUrl?: string; actionLabel?: string } | null>(
+    authError ? { message: authError } : null,
+  );
 
   // Repo details come from GitHub's public API, called from the browser.
   useEffect(() => {
@@ -53,11 +64,11 @@ export default function RunView({ owner, name, gitRef, configured, login, next, 
       });
       const j = await r.json();
       if (r.status === 401) {
-        window.location.href = `/auth/login?next=${encodeURIComponent(next)}`;
+        window.location.href = provider ? signIn(provider, next) : `/auth/login?next=${encodeURIComponent(next)}`;
         return;
       }
       if (!r.ok) {
-        setError({ message: j.message || "Could not start the sandbox.", actionUrl: j.actionUrl });
+        setError({ message: j.message || "Could not start the sandbox.", actionUrl: j.actionUrl, actionLabel: j.actionLabel });
         setBusy(false);
         return;
       }
@@ -99,7 +110,13 @@ export default function RunView({ owner, name, gitRef, configured, login, next, 
                 <p className="leading-relaxed text-muted-foreground">
                   This deployment isn&rsquo;t connected to boat yet, so sign in is off for now. Check back soon.
                 </p>
-              ) : login ? (
+              ) : signedIn && provider === "instabox" ? (
+                <p className="leading-relaxed text-muted-foreground">
+                  Signed in to instabox as <span className="font-medium text-foreground">{login}</span>. The sandbox runs in
+                  the workspace you picked, with none of your secrets in it, and is deleted after an hour. instabox&rsquo;s
+                  free plan runs one sandbox at a time, at no cost.
+                </p>
+              ) : signedIn ? (
                 <>
                   <p className="leading-relaxed text-muted-foreground">
                     Signed in to boat as <span className="font-medium text-foreground">{login}</span>. The sandbox runs on
@@ -126,6 +143,19 @@ export default function RunView({ owner, name, gitRef, configured, login, next, 
                     ))}
                   </fieldset>
                 </>
+              ) : providers.includes("instabox") && providers.includes("boat") ? (
+                <p className="leading-relaxed text-muted-foreground">
+                  Sign in to run it in a sandbox on your own account: on{" "}
+                  <a className="text-foreground underline underline-offset-4" href="https://boat.dev">boat</a>, where a small
+                  one costs about $0.018 an hour, or on{" "}
+                  <a className="text-foreground underline underline-offset-4" href="https://instabox.sh">instabox</a>, whose
+                  free plan runs one at no cost. Either way it stops by itself after an hour.
+                </p>
+              ) : providers.includes("instabox") ? (
+                <p className="leading-relaxed text-muted-foreground">
+                  Sign in with instabox to run it in a sandbox on your own account. The free plan runs one at no cost, and it
+                  is deleted after an hour.
+                </p>
               ) : (
                 <p className="leading-relaxed text-muted-foreground">
                   Sign in with boat to run it in a sandbox on your own account. A small one costs about $0.018 an hour and
@@ -141,18 +171,25 @@ export default function RunView({ owner, name, gitRef, configured, login, next, 
                   <Sail size={8} />
                   Sign in with boat
                 </span>
-              ) : login ? (
+              ) : signedIn ? (
                 <button ref={boat as React.RefObject<HTMLButtonElement>} className={boatBtn} onClick={launch} disabled={busy}>
                   <Sail size={8} />
                   {busy ? "Starting a sandbox…" : "Launch in my sandbox"}
                 </button>
               ) : (
-                <a ref={boat as React.RefObject<HTMLAnchorElement>} className={boatBtn} href={`/auth/login?next=${encodeURIComponent(next)}`}>
-                  <Sail size={8} />
-                  Sign in with boat
-                </a>
+                <>
+                  <a ref={boat as React.RefObject<HTMLAnchorElement>} className={boatBtn} href={signIn(providers[0], next)}>
+                    <Sail size={8} />
+                    Sign in with {providers[0]}
+                  </a>
+                  {providers.slice(1).map((p) => (
+                    <a key={p} className={outlineBtn} href={signIn(p, next)}>
+                      Sign in with {p}
+                    </a>
+                  ))}
+                </>
               )}
-              {login && (
+              {signedIn && (
                 <form method="post" action="/auth/logout">
                   <button className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" type="submit">
                     Sign out
@@ -166,7 +203,7 @@ export default function RunView({ owner, name, gitRef, configured, login, next, 
               {error.message}{" "}
               {error.actionUrl && (
                 <a className="font-medium underline underline-offset-4" href={error.actionUrl} target="_blank" rel="noreferrer">
-                  Open boat
+                  {error.actionLabel || "Open boat"}
                 </a>
               )}
             </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { isConfigured } from "@/lib/config";
+import { configuredProviders } from "@/lib/config";
+import { providerOf } from "@/lib/oauth";
 import { parseRepo, repoSlug, runPath } from "@/lib/repo";
 import { currentSession } from "@/lib/session";
 import RunView from "./RunView";
@@ -17,12 +18,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 const AUTH_ERRORS: Record<string, string> = {
   cancelled: "Sign in was cancelled.",
-  denied: "boat did not grant access.",
+  denied: "Access was not granted.",
   state_mismatch: "The sign in link expired or was opened in another browser. Try again.",
   expired: "The sign in took too long. Try again.",
-  exchange_failed: "boat refused the sign in code. Try again.",
-  profile_failed: "Could not read your boat profile. Try again.",
-  no_code: "boat sent no sign in code. Try again.",
+  exchange_failed: "The sign in code was refused. Try again.",
+  profile_failed: "Could not read your profile. Try again.",
+  no_code: "No sign in code came back. Try again.",
 };
 
 export default async function RunPage({ searchParams }: Props) {
@@ -49,7 +50,8 @@ export default async function RunPage({ searchParams }: Props) {
       owner={repo.owner}
       name={repo.name}
       gitRef={repo.ref}
-      configured={isConfigured()}
+      providers={configuredProviders()}
+      provider={cur ? providerOf(cur.session) : null}
       login={cur?.session.login ?? null}
       next={runPath(repo)}
       authError={sp.auth_error ? AUTH_ERRORS[sp.auth_error] || "Sign in failed. Try again." : null}

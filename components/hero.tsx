@@ -74,8 +74,8 @@ export function Hero({ demoRepo }: { demoRepo: string }) {
             ))}
           </h1>
           <p className="rise mt-7 max-w-[32rem] text-[17px] leading-relaxed text-muted-foreground [--d:320ms]">
-            Put the button in your README. Whoever clicks it signs in with boat, and your repo is cloned, started and
-            served on a live URL, in a sandbox on their own boat account.
+            Put the button in your README. Whoever clicks it signs in with boat or instabox, and your repo is cloned,
+            started and served on a live URL, in a sandbox on their own account.
           </p>
           <div className="rise mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 [--d:400ms]">
             <a
@@ -85,7 +85,7 @@ export function Hero({ demoRepo }: { demoRepo: string }) {
               Get the button
               <ArrowDown className="size-4" strokeWidth={1.75} />
             </a>
-            <span className="text-[15px] text-muted-foreground">Free for you. Whoever clicks pays a cent or two.</span>
+            <span className="text-[15px] text-muted-foreground">Free for you. Whoever clicks pays a cent or two, or nothing on instabox.</span>
           </div>
         </div>
 

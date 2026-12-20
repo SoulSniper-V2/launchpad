@@ -1,5 +1,5 @@
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
-import { encryptionKey } from "./config";
+import { encryptionKey, type Provider } from "./config";
 import { hashId, open as openWith, seal as sealWith } from "./crypto";
 
 // A small key/value store on Postgres (Neon). Everything is sealed with
@@ -91,7 +91,7 @@ async function setSealed(key: string, value: unknown, ttlSeconds: number) {
 
 // ---------- OAuth pending state ----------
 
-export type PendingAuth = { verifier: string; next: string; createdAt: number };
+export type PendingAuth = { verifier: string; next: string; createdAt: number; provider?: Provider };
 
 export async function savePendingAuth(state: string, p: PendingAuth) {
   await setSealed(`${P}oauth:${hashId(state)}`, p, 600);
@@ -111,6 +111,7 @@ export async function takePendingAuth(state: string): Promise<PendingAuth | null
 // ---------- Sessions ----------
 
 export type Session = {
+  provider?: Provider; // absent on sessions from before instabox: boat
   userId: string;
   login: string;
   displayName: string;
@@ -136,7 +137,8 @@ export async function deleteSession(sid: string) {
 }
 
 // One refresh at a time per session: boat ends the connection when two
-// workers refresh the same token in parallel.
+// workers refresh the same token in parallel, and instabox revokes the whole
+// grant when a refresh token is used twice.
 export async function acquireRefreshLock(sid: string): Promise<boolean> {
   return kvLock(`${P}lock:${hashId(sid)}`, 15000);
 }
@@ -149,6 +151,7 @@ export async function releaseRefreshLock(sid: string) {
 
 export type Launch = {
   id: string;
+  provider?: Provider; // absent on launches from before instabox: boat
   userId: string;
   owner: string;
   name: string;
@@ -160,6 +163,7 @@ export type Launch = {
   port?: number;
   url?: string;
   deleted?: boolean;
+  hostSuffix?: string; // instabox: the domain its public ports live on
 };
 
 const LAUNCH_TTL = 14 * DAY;

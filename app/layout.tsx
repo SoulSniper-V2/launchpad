@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="text-primary"><SailMark /></span>
               <span>
                 Made by <a className="text-foreground underline-offset-4 hover:underline" href="https://x.com/be_arsh">@be_arsh</a> on{" "}
-                <a className="text-foreground underline-offset-4 hover:underline" href="https://boat.dev">boat</a>. An independent project, not made by boat.
+                <a className="text-foreground underline-offset-4 hover:underline" href="https://boat.dev">boat</a>. An independent project, not made by boat or instabox.
               </span>
             </div>
             <a className="underline-offset-4 hover:text-foreground hover:underline" href="https://github.com/SoulSniper-V2/run-on-boat">

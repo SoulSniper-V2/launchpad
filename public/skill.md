@@ -1,12 +1,12 @@
 ---
 name: add-run-on-boat-button
-description: Add a "Run on boat" button to a public GitHub repo's README, so anyone can run the repo in a boat sandbox of their own with one click.
+description: Add a "Run on boat" button to a public GitHub repo's README, so anyone can run the repo in a sandbox of their own (boat or instabox) with one click.
 ---
 
 # Add a Run on boat button
 
 Run on boat (https://run-on-boat.vercel.app) launches a public GitHub repo in a
-sandbox on the visitor's own boat account and gives them a live URL. Your job is
+sandbox on the visitor's own boat or instabox account and gives them a live URL. Your job is
 to add its button to this repo's README, and to make sure the repo will start.
 
 ## 1. Find the repo
@@ -40,7 +40,8 @@ The launcher looks at the repo root in this order and uses the first match:
 
 The app must listen on a TCP port within 15 minutes. `PORT` is set (3000 by
 default) and `HOST` is `0.0.0.0`. The launcher finds the port the app opens, so
-it does not have to be 3000, and apps listening only on localhost are relayed.
+it does not have to be 3000. Listen on `0.0.0.0`: apps listening only on
+localhost are relayed on boat but may not be reachable on instabox.
 
 If the default would be wrong (the app lives in a subfolder, needs a different
 command, or a required setting), add `.run-on-boat.json` at the root. Every field

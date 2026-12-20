@@ -2,7 +2,7 @@
 
 [![Run on boat](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=SoulSniper-V2/run-on-boat-demo)
 
-A "Deploy to Vercel"-style button for GitHub READMEs. Whoever clicks it signs in with boat, and the repo is cloned, started and published on a live URL, in a [boat](https://boat.dev) sandbox **on their own account**.
+A "Deploy to Vercel"-style button for GitHub READMEs. Whoever clicks it signs in with [boat](https://boat.dev) or [instabox](https://instabox.sh), and the repo is cloned, started and published on a live URL, in a sandbox **on their own account**.
 
 **Make a button:** [run-on-boat.vercel.app](https://run-on-boat.vercel.app)
 
@@ -16,10 +16,10 @@ Add `&ref=branch-or-tag` to pin a branch, tag or commit.
 
 ## What happens when someone clicks it
 
-1. `/run?repo=owner/name` shows the repo and a **Sign in with boat** button (OAuth 2 with PKCE).
-2. They pick a size and click **Launch**. A sandbox is created on *their* boat account (they pay for its compute). It gets `noEnv`: none of their secrets, credentials or boat access. It stops by itself after 1 hour.
+1. `/run?repo=owner/name` shows the repo and **Sign in with boat** / **Sign in with instabox** (OAuth 2 with PKCE).
+2. They click **Launch**. A sandbox is created on *their* account, and they pay for its compute (instabox's free plan runs one at no cost). It gets none of their secrets, credentials or account access (`noEnv` on boat; no Secrets on instabox). It stops by itself after 1 hour on boat, and is deleted after 1 hour on instabox.
 3. A small launcher script runs inside the sandbox. It clones the repo, works out how to run it, installs, builds, starts it, and watches which port it listens on.
-4. That port is published with boat's `host` API, and the page shows the live `https://…on.boat.dev` URL, the log, and links to the sandbox in the boat dashboard.
+4. That port is published (boat's `host` API, or a private instabox port), and the page shows the live URL, the log, and a link to the sandbox in the provider's dashboard.
 
 ## What it can run
 
@@ -31,7 +31,7 @@ Add `&ref=branch-or-tag` to pin a branch, tag or commit.
 | `docker-compose.yml` / `compose.yaml` | `docker compose up --build` |
 | `index.html` | a static file server |
 
-The port is detected from what the app's own processes listen on, so it does not have to be 3000. Apps that listen on `localhost` only (Vite's default) are relayed. `PORT`, `HOST=0.0.0.0` and the Vite / CRA allowed-host variables are set for you.
+The port is detected from what the app's own processes listen on, so it does not have to be 3000. On boat, apps that listen on `localhost` only (Vite's default) are relayed. `PORT`, `HOST=0.0.0.0` and the Vite / CRA allowed-host variables are set for you. If the sandbox lacks `jq`, `git` or Node, the launcher installs them first.
 
 ### `.run-on-boat.json` (optional)
 
@@ -51,12 +51,15 @@ Every field is optional. `start` skips detection. `env` is for plain settings on
 
 ## Permissions it asks for
 
-`account.read`, `sandbox.create`, `sandbox.read`, `exec`, `host`, `sandbox.delete-own`. Nothing else: it cannot read your other sandboxes' files, touch billing, or create API keys. Disconnect it any time in the boat dashboard under **OAuth apps** (it is listed as *Launchpad*).
+**boat:** `account.read`, `sandbox.create`, `sandbox.read`, `exec`, `host`, `sandbox.delete-own`. Nothing else: it cannot read your other sandboxes' files, touch billing, or create API keys. Disconnect it any time in the boat dashboard under **OAuth apps** (it is listed as *Launchpad*).
+
+**instabox:** `machines:read`, `machines:write`, `machines:delete`, in the one workspace you pick. Nothing for Secrets, snapshots, billing or keys. instabox's scopes are broader than boat's, so it only ever touches the sandboxes it created. Revoke it any time in the instabox dashboard (also listed as *Launchpad*).
 
 ## Security
 
 - The authorization code is exchanged on the server. Access and rotating refresh tokens are stored only on the server, sealed with AES-256-GCM, in Postgres. They never go in a URL, a log, or the browser. The browser gets only an opaque, httpOnly session cookie.
-- Refreshes happen under a lock, so two requests never rotate the same refresh token in parallel.
+- Refreshes happen under a lock, so two requests never rotate the same refresh token in parallel. instabox refresh tokens are never retried, since a second use revokes the grant.
+- The instabox callback checks `iss` (RFC 9207) before trading the code.
 - `repo` and `ref` are checked against a strict character set before they reach the launcher.
 - State-changing requests check the `Origin`. The OAuth `state` is bound to the browser with a short-lived cookie.
 - Signing out revokes the refresh token.
@@ -69,11 +72,13 @@ cp .env.example .env.local   # fill it in
 npm run dev
 ```
 
-You need an OAuth app (its name cannot contain "boat"; a server app needs an `https` redirect URI, so test sign-in on a deployment or through an https tunnel):
+You need an OAuth app for each provider you want (a server app needs an `https` redirect URI, so test sign-in on a deployment or through an https tunnel). For boat (its name cannot contain "boat"), set `BOAT_CLIENT_ID` and `BOAT_CLIENT_SECRET`:
 
 ```bash
 boat app create "Launchpad" --redirect-uri https://YOUR-DOMAIN/auth/callback
 ```
+
+For instabox, make a confidential app in the dashboard under **OAuth apps** with the redirect URI `https://YOUR-DOMAIN/auth/instabox/callback` and the scopes `machines:read`, `machines:write` and `machines:delete`, then set `INSTABOX_CLIENT_ID` and `INSTABOX_CLIENT_SECRET`. Either provider can be left out.
 
 and a Postgres database (`DATABASE_URL`; Neon's free tier works). The one table it needs is created on first use.
 
@@ -84,4 +89,4 @@ npm run build
 
 ## License
 
-MIT. Built by [@be_arsh](https://x.com/be_arsh) ([SoulSniper-V2](https://github.com/SoulSniper-V2)). An independent project, not made by boat.
+MIT. Built by [@be_arsh](https://x.com/be_arsh) ([SoulSniper-V2](https://github.com/SoulSniper-V2)). An independent project, not made by boat or instabox.

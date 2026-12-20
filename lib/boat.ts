@@ -1,147 +1,8 @@
-import { BOAT_API, BOAT_REVOKE_URL, BOAT_TOKEN_URL, boatClient, redirectUri } from "./config";
-import {
-  acquireRefreshLock,
-  deleteSession,
-  getSession,
-  releaseRefreshLock,
-  saveSession,
-  type Session,
-} from "./store";
-
-export class BoatError extends Error {
-  constructor(
-    public status: number,
-    public code: string,
-    message: string,
-    public details?: unknown,
-  ) {
-    super(message);
-  }
-}
-
-export class NotSignedIn extends Error {}
-
-type TokenResponse = {
-  access_token: string;
-  token_type: string;
-  expires_in: number;
-  refresh_token: string;
-  scope: string;
-};
-
-async function tokenRequest(params: Record<string, string>): Promise<TokenResponse> {
-  const { id, secret } = boatClient();
-  const body = new URLSearchParams({ ...params, client_id: id, client_secret: secret });
-  const res = await fetch(BOAT_TOKEN_URL, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
-    body,
-    cache: "no-store",
-  });
-  const json = (await res.json().catch(() => ({}))) as Partial<TokenResponse> & {
-    error?: string;
-    error_description?: string;
-  };
-  if (!res.ok || !json.access_token || !json.refresh_token) {
-    // Never include the request or response body in the error: both hold secrets.
-    throw new BoatError(res.status, json.error || "token_error", json.error_description || "Token request failed");
-  }
-  return json as TokenResponse;
-}
-
-export function exchangeCode(code: string, verifier: string) {
-  return tokenRequest({
-    grant_type: "authorization_code",
-    code,
-    redirect_uri: redirectUri(),
-    code_verifier: verifier,
-  });
-}
-
-async function refresh(refreshToken: string): Promise<TokenResponse> {
-  try {
-    return await tokenRequest({ grant_type: "refresh_token", refresh_token: refreshToken });
-  } catch (e) {
-    // A lost answer may be retried with the same refresh token within a minute.
-    if (e instanceof BoatError && e.status >= 400 && e.status < 500) throw e;
-    return tokenRequest({ grant_type: "refresh_token", refresh_token: refreshToken });
-  }
-}
-
-export async function revoke(refreshToken: string) {
-  try {
-    const { id, secret } = boatClient();
-    await fetch(BOAT_REVOKE_URL, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ token: refreshToken, client_id: id, client_secret: secret }),
-      cache: "no-store",
-    });
-  } catch {
-    /* best effort */
-  }
-}
-
-export function sessionFromTokens(t: TokenResponse, me: Me): Session {
-  return {
-    userId: me.id,
-    login: me.login,
-    displayName: me.displayName || me.login,
-    accessToken: t.access_token,
-    refreshToken: t.refresh_token,
-    expiresAt: Date.now() + t.expires_in * 1000,
-    scope: t.scope,
-    createdAt: Date.now(),
-  };
-}
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-// Returns a fresh access token for the session, rotating the refresh token
-// under a lock so that two requests never refresh in parallel.
-export async function accessTokenFor(sid: string): Promise<{ token: string; session: Session }> {
-  let s = await getSession(sid);
-  if (!s) throw new NotSignedIn();
-  if (s.expiresAt - 90_000 > Date.now()) return { token: s.accessToken, session: s };
-
-  if (await acquireRefreshLock(sid)) {
-    try {
-      s = await getSession(sid);
-      if (!s) throw new NotSignedIn();
-      if (s.expiresAt - 90_000 > Date.now()) return { token: s.accessToken, session: s };
-      let t: TokenResponse;
-      try {
-        t = await refresh(s.refreshToken);
-      } catch (e) {
-        if (e instanceof BoatError && (e.code === "invalid_grant" || e.status === 400 || e.status === 401)) {
-          await deleteSession(sid);
-          throw new NotSignedIn();
-        }
-        throw e;
-      }
-      const next: Session = {
-        ...s,
-        accessToken: t.access_token,
-        refreshToken: t.refresh_token,
-        expiresAt: Date.now() + t.expires_in * 1000,
-        scope: t.scope,
-      };
-      await saveSession(sid, next);
-      return { token: next.accessToken, session: next };
-    } finally {
-      await releaseRefreshLock(sid);
-    }
-  }
-
-  // Someone else is refreshing: wait for the new token.
-  for (let i = 0; i < 20; i++) {
-    await sleep(500);
-    const cur = await getSession(sid);
-    if (!cur) throw new NotSignedIn();
-    if (cur.expiresAt - 90_000 > Date.now()) return { token: cur.accessToken, session: cur };
-  }
-  throw new BoatError(503, "refresh_busy", "Token refresh is taking too long, try again.");
-}
+import { BOAT_API } from "./config";
+import type { Box, CommandResult, Driver } from "./driver";
+import { ProviderError } from "./errors";
+import { repoSlug } from "./repo";
+import { startCommand } from "./runner";
 
 // ---------- REST API ----------
 
@@ -166,11 +27,12 @@ export async function api<T = any>(token: string, path: string, init: ApiInit = 
     const json = (await res.json().catch(() => ({}))) as any;
     if (!res.ok || json?.ok === false) {
       const err = json?.error && typeof json.error === "object" ? json.error : json;
-      throw new BoatError(
+      throw new ProviderError(
         res.status,
         err?.code || json?.code || `http_${res.status}`,
         err?.message || json?.message || `boat API error ${res.status}`,
         err?.details,
+        "boat",
       );
     }
     return json as T;
@@ -196,51 +58,83 @@ export type Sandbox = {
   setupStatus?: string;
 };
 
-export async function createSandbox(
-  token: string,
-  body: Record<string, unknown>,
-  idempotencyKey: string,
-): Promise<Sandbox> {
-  const r = await api<{ sandbox: Sandbox }>(token, "/sandboxes", {
-    method: "POST",
-    body,
-    headers: { "Idempotency-Key": idempotencyKey },
-  });
-  return r.sandbox;
-}
+const sbPath = (id: string) => `/sandboxes/${encodeURIComponent(id)}`;
 
-export async function getSandbox(token: string, id: string): Promise<Sandbox> {
-  const r = await api<{ sandbox: Sandbox }>(token, `/sandboxes/${encodeURIComponent(id)}`);
-  return r.sandbox;
-}
+const READY = new Set(["ready", "idle", "running"]);
 
-export async function deleteSandbox(token: string, id: string) {
-  return api(token, `/sandboxes/${encodeURIComponent(id)}`, {
-    method: "DELETE",
-    headers: { "X-Ascii-Confirm-Delete": id },
-  });
-}
+export const boat: Driver = {
+  provider: "boat",
+  sizes: ["small", "default"],
 
-export type CommandResult = { exitCode: number | null; stdout: string; stderr: string; timedOut: boolean };
+  async create(token, { repo, size, launchId }) {
+    const r = await api<{ sandbox: Sandbox }>(token, "/sandboxes", {
+      method: "POST",
+      headers: { "Idempotency-Key": `run-on-boat-${launchId}` },
+      body: {
+        type: size,
+        name: `Run on boat: ${repoSlug(repo)}`.slice(0, 120),
+        ttlSeconds: 3600,
+        // The sandbox runs code from a public repo: give it none of the
+        // person's secrets, credentials or boat access.
+        noEnv: true,
+        labels: { app: "run-on-boat", repo: repoSlug(repo).slice(0, 256) },
+      },
+    });
+    return { sandboxId: r.sandbox.id, size };
+  },
 
-export async function exec(token: string, id: string, command: string, timeoutSeconds = 30): Promise<CommandResult> {
-  return api<CommandResult>(token, `/sandboxes/${encodeURIComponent(id)}/commands`, {
-    method: "POST",
-    body: { command, timeoutSeconds },
-    timeoutMs: (timeoutSeconds + 70) * 1000,
-  });
-}
+  async get(token, id): Promise<Box> {
+    let sb: Sandbox;
+    try {
+      sb = (await api<{ sandbox: Sandbox }>(token, sbPath(id))).sandbox;
+    } catch (e) {
+      if (e instanceof ProviderError && e.status === 404) return { phase: "gone", state: "deleted" };
+      throw e;
+    }
+    const base = { state: sb.state, stopsAt: sb.archiveAfter ?? null, error: sb.error ?? null };
+    if (sb.state === "archived" || sb.state === "archiving") return { ...base, phase: "stopped" };
+    if (sb.state === "error" || sb.state === "cancelled") return { ...base, phase: "failed" };
+    return { ...base, phase: READY.has(sb.state) ? "ready" : "starting" };
+  },
 
-export async function execDetached(token: string, id: string, command: string) {
-  return api<{ processId: number }>(token, `/sandboxes/${encodeURIComponent(id)}/commands`, {
-    method: "POST",
-    body: { command, detached: true },
-  });
-}
+  async start(token, id, repo) {
+    // boat runs a detached command as its own process, so the launcher can
+    // simply exec.
+    await api(token, `${sbPath(id)}/commands`, {
+      method: "POST",
+      body: { command: startCommand(repo, { hostSuffix: ".on.boat.dev" }), detached: true },
+    });
+    return {};
+  },
 
-export async function hostPort(token: string, id: string, port: number, localhost: boolean) {
-  return api<{ url: string; access?: string }>(token, `/sandboxes/${encodeURIComponent(id)}/host`, {
-    method: "POST",
-    body: { port, localhost, title: "Run on boat" },
-  });
-}
+  exec(token, id, command, timeoutSeconds) {
+    return api<CommandResult>(token, `${sbPath(id)}/commands`, {
+      method: "POST",
+      body: { command, timeoutSeconds },
+      timeoutMs: (timeoutSeconds + 70) * 1000,
+    });
+  },
+
+  async host(token, id, port, localOnly) {
+    const r = await api<{ url: string }>(token, `${sbPath(id)}/host`, {
+      method: "POST",
+      body: { port, localhost: localOnly, title: "Run on boat" },
+    });
+    return r.url;
+  },
+
+  async remove(token, id) {
+    try {
+      await api(token, sbPath(id), { method: "DELETE", headers: { "X-Ascii-Confirm-Delete": id } });
+    } catch (e) {
+      if (!(e instanceof ProviderError && e.status === 404)) throw e;
+    }
+  },
+
+  notReady(e) {
+    return (
+      e instanceof ProviderError &&
+      (e.code === "sandbox_starting" || e.code === "boat_starting" || e.status === 409 || e.status === 502)
+    );
+  },
+};

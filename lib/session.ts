@@ -1,9 +1,17 @@
 import { cookies, headers } from "next/headers";
-import { appUrl } from "./config";
+import { appUrl, isProvider, type Provider } from "./config";
 import { getSession, type Session } from "./store";
 
 export const SESSION_COOKIE = "rob_session";
 export const STATE_COOKIE = "rob_oauth_state";
+// Which provider this browser last signed in with. Not a secret: it only
+// picks where "Sign in again" goes.
+export const PROVIDER_COOKIE = "rob_provider";
+
+export async function lastProvider(): Promise<Provider | null> {
+  const v = (await cookies()).get(PROVIDER_COOKIE)?.value;
+  return isProvider(v) ? v : null;
+}
 
 const secure = () => appUrl().startsWith("https://");
 
