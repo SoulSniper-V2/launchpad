@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 type Kind = "step" | "cmd" | "dim" | "ok";
 const LINES: { at: number; t: string; k?: Kind }[] = [
-  { at: 650, t: "==> Cloning github.com/SoulSniper-V2/run-on-boat-demo", k: "step" },
+  { at: 650, t: "==> Cloning github.com/SoulSniper-V2/launchpad-demo", k: "step" },
   { at: 800, t: "Cloning into '/home/user/app'...", k: "dim" },
   { at: 1150, t: "==> Working out how to run it", k: "step" },
   { at: 1300, t: "Kind: node" },
@@ -102,7 +102,7 @@ export function LaunchWindow({ className }: { className?: string }) {
         <img src="https://avatars.githubusercontent.com/SoulSniper-V2?s=64" alt="" width={28} height={28} className="size-7 rounded-full bg-muted" />
         <div className="min-w-0 leading-tight">
           <p className="truncate text-sm text-muted-foreground">SoulSniper-V2</p>
-          <p className="truncate font-medium">run-on-boat-demo</p>
+          <p className="truncate font-medium">launchpad-demo</p>
         </div>
         <span
           className={cn(

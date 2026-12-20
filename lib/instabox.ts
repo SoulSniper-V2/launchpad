@@ -101,7 +101,7 @@ export const instabox: Driver = {
   async create(token, { repo, launchId }) {
     const op = await api<{ machineId: string }>(token, "/machines", {
       method: "POST",
-      headers: { "Idempotency-Key": `run-on-boat-${launchId}` },
+      headers: { "Idempotency-Key": `launchpad-${launchId}` },
       body: {
         name: machineName(repo.name, launchId),
         // Deleted after an hour whatever happens, so a forgotten launch
@@ -112,7 +112,7 @@ export const instabox: Driver = {
         secrets: [],
         envSecrets: [],
         vault: false,
-        metadata: { app: "run-on-boat", repo: repoSlug(repo).slice(0, 512) },
+        metadata: { app: "launchpad", repo: repoSlug(repo).slice(0, 512) },
       },
     });
     return { sandboxId: op.machineId, size: "default" };
@@ -153,7 +153,7 @@ export const instabox: Driver = {
       body: {
         cmd: startCommand(repo, { hostSuffix, background: true }),
         timeoutSeconds: 60,
-        historyCommand: `run-on-boat launcher for ${repoSlug(repo)}`,
+        historyCommand: `Launchpad launcher for ${repoSlug(repo)}`,
       },
       timeoutMs: 120_000,
     });
@@ -189,7 +189,7 @@ export const instabox: Driver = {
     try {
       await api(token, mPath(id), {
         method: "DELETE",
-        headers: { "X-Confirm-Delete": id, "Idempotency-Key": `run-on-boat-delete-${id}` },
+        headers: { "X-Confirm-Delete": id, "Idempotency-Key": `launchpad-delete-${id}` },
       });
     } catch (e) {
       if (!(e instanceof ProviderError && e.status === 404)) throw e;

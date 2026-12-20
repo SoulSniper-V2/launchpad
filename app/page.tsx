@@ -127,7 +127,7 @@ export default function Home() {
               <p className="text-[15px] text-white/60">What clicking the button asks instabox for</p>
               <Request
                 url="api.instabox.sh/oauth/authorize"
-                redirect="run-on-boat.vercel.app/auth/instabox/callback"
+                redirect="trylaunchpad.vercel.app/auth/instabox/callback"
                 scopes={INSTABOX_SCOPES}
               />
               <p className="mt-5 text-[15px] leading-relaxed text-white/60">
@@ -137,7 +137,7 @@ export default function Home() {
             </div>
             <div className="instabox:hidden">
               <p className="text-[15px] text-white/60">What clicking the button asks boat for</p>
-              <Request url="boat.dev/api/boat/oauth2/authorize" redirect="run-on-boat.vercel.app/auth/callback" scopes={BOAT_SCOPES} />
+              <Request url="boat.dev/api/boat/oauth2/authorize" redirect="trylaunchpad.vercel.app/auth/callback" scopes={BOAT_SCOPES} />
               <p className="mt-5 text-[15px] leading-relaxed text-white/60">
                 Nothing for their secrets, their other sandboxes or their agents. They can disconnect it any time; boat
                 lists it as Launchpad.

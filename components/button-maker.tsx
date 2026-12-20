@@ -41,7 +41,7 @@ export function CopyButton({ text, className }: { text: string; className?: stri
 }
 
 const TABS = ["Markdown", "HTML", "Link", "Agent"] as const;
-const DEMO = "SoulSniper-V2/run-on-boat-demo";
+const DEMO = "SoulSniper-V2/launchpad-demo";
 
 export function ButtonMaker({ origin }: { origin: string }) {
   const [value, setValue] = useState("");
@@ -73,7 +73,7 @@ export function ButtonMaker({ origin }: { origin: string }) {
           </div>
           <div className="px-6 pt-6 pb-9 md:px-8">
             <p className="border-b pb-2.5 text-[28px] leading-tight font-semibold tracking-[-0.015em] break-words">
-              {parsed ? name : "run-on-boat-demo"}
+              {parsed ? name : "launchpad-demo"}
             </p>
             <a href={runUrl.replace(origin, "")} className="mt-4 inline-block transition-[scale] duration-150 active:scale-[0.97]">
               <img src="/badge.svg" alt="Run this repo" width={146} height={32} className="h-8" />

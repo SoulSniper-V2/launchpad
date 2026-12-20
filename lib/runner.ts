@@ -6,7 +6,7 @@ import type { RepoSpec } from "./repo";
 // and output to ~/.run-on-boat/log.txt.
 //
 // Detection order:
-//   1. .run-on-boat.json in the repo (optional; see README)
+//   1. .launchpad.json in the repo (optional; see README)
 //   2. package.json with a dev or start script (npm, pnpm, yarn or bun)
 //   3. Dockerfile
 //   4. docker-compose.yml / compose.yaml
@@ -132,7 +132,7 @@ cd "$APP" || fail "Clone folder missing"
 
 # ---------- optional config ----------
 CFG=""
-for f in .run-on-boat.json run-on-boat.json; do [ -f "$f" ] && CFG="$f" && break; done
+for f in .launchpad.json launchpad.json .run-on-boat.json run-on-boat.json; do [ -f "$f" ] && CFG="$f" && break; done
 cfg() { [ -n "$CFG" ] && jq -r "$1 // empty" "$CFG" 2>/dev/null; }
 C_CWD="$(cfg .cwd)"; C_INSTALL="$(cfg .install)"; C_BUILD="$(cfg .build)"; C_START="$(cfg .start)"
 C_PORT="$(cfg .port)"; C_NODE="$(cfg .node)"
@@ -212,7 +212,7 @@ elif [ -f package.json ]; then
       [ -n "$f" ] && [ -f "$f" ] && START_CMD="node $f" && break
     done
   fi
-  [ -z "$START_CMD" ] && fail "package.json has no dev or start script. Add one, or add a .run-on-boat.json."
+  [ -z "$START_CMD" ] && fail "package.json has no dev or start script. Add one, or add a .launchpad.json."
 elif [ -f Dockerfile ]; then
   KIND="docker"
   EXPOSED="$(grep -iE '^[[:space:]]*EXPOSE[[:space:]]' Dockerfile | head -1 | grep -oE '[0-9]+' | head -1)"
@@ -230,7 +230,7 @@ elif [ -f index.html ]; then
   [ -z "$C_PORT" ] && PORT="$(free_port 8080)"
   START_CMD="python3 -m http.server $PORT --bind 0.0.0.0"
 else
-  fail "Could not tell how to run this repo: no package.json, Dockerfile, compose file or index.html. Add a .run-on-boat.json."
+  fail "Could not tell how to run this repo: no package.json, Dockerfile, compose file or index.html. Add a .launchpad.json."
 fi
 echo "Kind: $KIND"
 echo "Start: $START_CMD"

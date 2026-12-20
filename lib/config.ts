@@ -10,7 +10,7 @@ export const BOAT_DASHBOARD_SANDBOXES = `${BOAT_ORIGIN}/dashboard?tab=sandboxes`
 export const BOAT_DASHBOARD_APPS = `${BOAT_ORIGIN}/dashboard?tab=apps`;
 
 // A tiny public repo used by the demo button on the landing page.
-export const DEMO_REPO = "SoulSniper-V2/run-on-boat-demo";
+export const DEMO_REPO = "SoulSniper-V2/launchpad-demo";
 
 // The smallest set of scopes the launch flow needs:
 //   account.read        GET /me, to know who signed in

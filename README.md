@@ -8,14 +8,14 @@
 Whoever clicks it gets your repo, or the exact commit of a PR, running live on a URL,<br>
 in a sandbox on their own [instabox](https://instabox.sh) or [boat](https://boat.dev) account.
 
-[![Run this repo](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=SoulSniper-V2/run-on-boat-demo)&nbsp;
-[![Try this PR](https://run-on-boat.vercel.app/badge-pr.svg)](https://run-on-boat.vercel.app/run?repo=SoulSniper-V2/run-on-boat-demo&pr=1&sha=4b0429cda86563214e01afeeb90cdcb87a0a48d9)
+[![Run this repo](https://trylaunchpad.vercel.app/badge.svg)](https://trylaunchpad.vercel.app/run?repo=SoulSniper-V2/launchpad-demo)&nbsp;
+[![Try this PR](https://trylaunchpad.vercel.app/badge-pr.svg)](https://trylaunchpad.vercel.app/run?repo=SoulSniper-V2/launchpad-demo&pr=1&sha=4b0429cda86563214e01afeeb90cdcb87a0a48d9)
 
-[Website](https://run-on-boat.vercel.app) · [Make a button](https://run-on-boat.vercel.app/#button) · [Try this PR](#try-this-pr) · [For coding agents](https://run-on-boat.vercel.app/skill.md)
+[Website](https://trylaunchpad.vercel.app) · [Make a button](https://trylaunchpad.vercel.app/#button) · [Try this PR](#try-this-pr) · [For coding agents](https://trylaunchpad.vercel.app/skill.md)
 
 <br>
 
-<a href="https://run-on-boat.vercel.app"><img src=".github/assets/hero.png" alt="Launchpad: let anyone run your repo in one click" width="900"></a>
+<a href="https://trylaunchpad.vercel.app"><img src=".github/assets/hero.png" alt="Launchpad: let anyone run your repo in one click" width="900"></a>
 
 </div>
 
@@ -24,28 +24,28 @@ in a sandbox on their own [instabox](https://instabox.sh) or [boat](https://boat
 ## Add the button
 
 ```md
-[![Run this repo](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=OWNER/REPO)
+[![Run this repo](https://trylaunchpad.vercel.app/badge.svg)](https://trylaunchpad.vercel.app/run?repo=OWNER/REPO)
 ```
 
-Add `&ref=branch-or-tag` to pin a branch or tag, or `&sha=<commit>` to pin an exact commit. The [website](https://run-on-boat.vercel.app/#button) builds the snippet for you.
+Add `&ref=branch-or-tag` to pin a branch or tag, or `&sha=<commit>` to pin an exact commit. The [website](https://trylaunchpad.vercel.app/#button) builds the snippet for you.
 
-Or ask a coding agent: paste `Add a Launchpad run button to this repo's README. Follow https://run-on-boat.vercel.app/skill.md` into Claude Code, Codex or boat's own agent. [skill.md](public/skill.md) tells it how to add the button and check the repo will start.
+Or ask a coding agent: paste `Add a Launchpad run button to this repo's README. Follow https://trylaunchpad.vercel.app/skill.md` into Claude Code, Codex or boat's own agent. [skill.md](public/skill.md) tells it how to add the button and check the repo will start.
 
 ## Try this PR
 
 Every pull request can get its own button. It runs that PR's exact commit, live, so reviewers see the change without checking out the branch.
 
 ```bash
-curl -fsSL --create-dirs -o .github/workflows/try-this-pr.yml https://run-on-boat.vercel.app/try-this-pr.yml
+curl -fsSL --create-dirs -o .github/workflows/try-this-pr.yml https://trylaunchpad.vercel.app/try-this-pr.yml
 ```
 
 Commit that file. On each PR, a GitHub Action comments a **Try this PR** badge pinned to the head commit, and moves it on every push. It never checks out or runs the PR's code. It uses the plain `pull_request` event, because GitHub restricts `pull_request_target` on public repos. On PRs from forks the token is read-only, so there the link shows in the check's summary instead of a comment.
 
-You can also link any PR by hand: `/run?repo=owner/name&pr=12`, optionally with `&sha=<commit>`. [run-on-boat-demo#1](https://github.com/SoulSniper-V2/run-on-boat-demo/pull/1) shows it end to end.
+You can also link any PR by hand: `/run?repo=owner/name&pr=12`, optionally with `&sha=<commit>`. [launchpad-demo#1](https://github.com/SoulSniper-V2/launchpad-demo/pull/1) shows it end to end.
 
 ## What happens when someone clicks it
 
-<img src=".github/assets/proof.png" alt="A launch page: run-on-boat-demo #1 at commit 4b0429c, live in 13 seconds, with the app running in a preview" width="100%">
+<img src=".github/assets/proof.png" alt="A launch page: launchpad-demo #1 at commit 4b0429c, live in 13 seconds, with the app running in a preview" width="100%">
 
 1. **Sign in.** `/run` shows the repo (or the PR's title, author and commit) with **Sign in with boat** and **Sign in with instabox**. Both use OAuth 2 with PKCE.
 2. **Launch.** A sandbox is created on *their* account, and they pay for its compute: about $0.018 an hour for a small one on boat, or nothing on instabox's free plan. It gets none of their secrets, credentials or account access. It stops by itself after an hour on boat, and is deleted after an hour on instabox.
@@ -56,7 +56,7 @@ You can also link any PR by hand: `/run?repo=owner/name&pr=12`, optionally with 
 
 | Repo has | It runs |
 | - | - |
-| `.run-on-boat.json` | what the file says (see below) |
+| `.launchpad.json` | what the file says (see below) |
 | `package.json` | `dev`, else `start` (after `build` if present), else `build` + `preview`. npm, pnpm, yarn or bun, picked from `packageManager` or the lockfile. `.nvmrc` / `.node-version` are respected. |
 | `Dockerfile` | `docker build` + `docker run`, on the port it `EXPOSE`s |
 | `docker-compose.yml` / `compose.yaml` | `docker compose up --build` |
@@ -65,7 +65,7 @@ You can also link any PR by hand: `/run?repo=owner/name&pr=12`, optionally with 
 The port is detected from what the app's own processes listen on, so it does not have to be 3000. On boat, apps that listen on `localhost` only (Vite's default) are relayed. `PORT`, `HOST=0.0.0.0` and the Vite / CRA allowed-host variables are set for you. If the sandbox lacks `jq`, `git` or Node, the launcher installs them first.
 
 <details>
-<summary><b><code>.run-on-boat.json</code></b> (optional)</summary>
+<summary><b><code>.launchpad.json</code></b> (optional)</summary>
 
 <br>
 

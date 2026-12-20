@@ -69,7 +69,7 @@ export const boat: Driver = {
   async create(token, { repo, size, launchId }) {
     const r = await api<{ sandbox: Sandbox }>(token, "/sandboxes", {
       method: "POST",
-      headers: { "Idempotency-Key": `run-on-boat-${launchId}` },
+      headers: { "Idempotency-Key": `launchpad-${launchId}` },
       body: {
         type: size,
         name: `Launchpad: ${repoSlug(repo)}`.slice(0, 120),
@@ -77,7 +77,7 @@ export const boat: Driver = {
         // The sandbox runs code from a public repo: give it none of the
         // person's secrets, credentials or boat access.
         noEnv: true,
-        labels: { app: "run-on-boat", repo: repoSlug(repo).slice(0, 256) },
+        labels: { app: "launchpad", repo: repoSlug(repo).slice(0, 256) },
       },
     });
     return { sandboxId: r.sandbox.id, size };

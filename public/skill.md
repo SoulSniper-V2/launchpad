@@ -5,7 +5,7 @@ description: Add a Launchpad "Run this repo" button to a public GitHub repo's RE
 
 # Add a Launchpad button
 
-Launchpad (https://run-on-boat.vercel.app) launches a public GitHub repo in a
+Launchpad (https://trylaunchpad.vercel.app) launches a public GitHub repo in a
 sandbox on the visitor's own instabox or boat account and gives them a live URL. Your job is
 to add its button to this repo's README, and to make sure the repo will start.
 
@@ -21,7 +21,7 @@ Put this near the top of `README.md`, under the title and any existing badges.
 Replace `owner/name`; keep everything else as it is.
 
 ```markdown
-[![Run this repo](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=owner/name)
+[![Run this repo](https://trylaunchpad.vercel.app/badge.svg)](https://trylaunchpad.vercel.app/run?repo=owner/name)
 ```
 
 To pin a branch or tag, add `&ref=<branch-or-tag>` to the link.
@@ -30,7 +30,7 @@ If the user also wants a button on every pull request, add the workflow that
 comments a "Try this PR" badge pinned to each PR's head commit:
 
 ```bash
-curl -fsSL --create-dirs -o .github/workflows/try-this-pr.yml https://run-on-boat.vercel.app/try-this-pr.yml
+curl -fsSL --create-dirs -o .github/workflows/try-this-pr.yml https://trylaunchpad.vercel.app/try-this-pr.yml
 ```
 
 It never checks out or runs PR code. On PRs from forks the token is read-only,
@@ -41,7 +41,7 @@ committing.
 
 The launcher looks at the repo root in this order and uses the first match:
 
-1. `.run-on-boat.json`: whatever the file says.
+1. `.launchpad.json`: whatever the file says.
 2. `package.json`: the `dev` script, else `build` then `start`, else `build`
    then `preview`. npm, pnpm, yarn or bun, from `packageManager` or the lockfile.
    `.nvmrc` / `.node-version` pick the Node version.
@@ -55,7 +55,7 @@ it does not have to be 3000. Listen on `0.0.0.0`: apps listening only on
 localhost are relayed on boat but may not be reachable on instabox.
 
 If the default would be wrong (the app lives in a subfolder, needs a different
-command, or a required setting), add `.run-on-boat.json` at the root. Every field
+command, or a required setting), add `.launchpad.json` at the root. Every field
 is optional:
 
 ```json
