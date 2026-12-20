@@ -196,6 +196,14 @@ export default function RunView({ owner, name, gitRef, providers, provider, logi
                   </button>
                 </form>
               )}
+              {signedIn &&
+                providers
+                  .filter((p) => p !== provider)
+                  .map((p) => (
+                    <a key={p} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" href={signIn(p, next)}>
+                      Use {p} instead
+                    </a>
+                  ))}
             </div>
 
           {error && (

@@ -3,9 +3,9 @@ import * as boatApi from "./boat";
 import { INSTABOX_ISSUER, appUrl, type Provider } from "./config";
 import { randomId, safeEqual } from "./crypto";
 import * as instaboxApi from "./instabox";
-import { exchangeCode, revoke, sessionFromTokens, type Identity } from "./oauth";
+import { exchangeCode, providerOf, revoke, sessionFromTokens, type Identity } from "./oauth";
 import { PROVIDER_COOKIE, SESSION_COOKIE, STATE_COOKIE, sessionCookieOptions } from "./session";
-import { saveSession, takePendingAuth } from "./store";
+import { deleteSession, getSession, saveSession, takePendingAuth } from "./store";
 
 function back(path: string, error?: string) {
   const url = new URL(path, appUrl());
@@ -55,6 +55,17 @@ export async function handleCallback(req: NextRequest, provider: Provider) {
   } catch {
     await revoke(provider, tokens.refresh_token);
     return back(next, "profile_failed");
+  }
+
+  // Signing in again (or with the other provider) ends the old session and
+  // revokes its grant, so no tokens are left behind.
+  const oldSid = req.cookies.get(SESSION_COOKIE)?.value;
+  if (oldSid && /^[A-Za-z0-9_-]{40,64}$/.test(oldSid)) {
+    const old = await getSession(oldSid).catch(() => null);
+    if (old) {
+      await revoke(providerOf(old), old.refreshToken);
+      await deleteSession(oldSid);
+    }
   }
 
   const sid = randomId(32);
