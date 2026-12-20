@@ -1,18 +1,12 @@
-// The pixel sailboat from the badge, drawn in currentColor.
-export const SAIL_PATH =
-  "M6 0h1v1h-1zM6 1h2v1h-2zM4 2h1v1h-1zM6 2h3v1h-3zM3 3h2v1h-2zM6 3h4v1h-4zM3 4h2v1h-2zM6 4h5v1h-5zM2 5h3v1h-3zM6 5h5v1h-5zM2 6h3v1h-3zM6 6h6v1h-6zM0 8h12v1h-12zM1 9h10v1h-10z";
-
-export function Sail({ size = 12, className }: { size?: number; className?: string }) {
+// The Launchpad mark: a box afloat. The box is the machine (instabox), the
+// two bars under it are the hull lines of boat's sail mark.
+export function Mark({ size = 16, className }: { size?: number; className?: string }) {
   return (
-    <svg
-      width={size * 2}
-      height={(size * 2 * 10) / 12}
-      viewBox="0 0 12 10"
-      shapeRendering="crispEdges"
-      aria-hidden
-      className={className}
-    >
-      <path d={SAIL_PATH} fill="currentColor" />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
+      <path d="M12 1.5 21 6.25 12 11 3 6.25Z" fill="currentColor" fillOpacity={0.42} />
+      <path d="M3 6.25 12 11v7.25L3 13.5Z" fill="currentColor" fillOpacity={0.72} />
+      <path d="M12 11 21 6.25v7.25L12 18.25Z" fill="currentColor" />
+      <path d="M0 20h24v2H0zM3 23h18v1H3z" fill="currentColor" shapeRendering="crispEdges" />
     </svg>
   );
 }
@@ -20,13 +14,13 @@ export function Sail({ size = 12, className }: { size?: number; className?: stri
 export function Logo() {
   return (
     <a href="/" className="group flex items-center gap-2.5 font-medium tracking-[-0.01em] text-foreground">
-      <span className="logo-mark grid size-7 place-items-center overflow-hidden rounded-[7px] bg-primary text-primary-foreground">
-        {/* The boat rocks when you touch it. */}
-        <span className="block origin-bottom transition-transform duration-500 ease-[cubic-bezier(.33,0,.2,1)] group-hover:animate-[rock_640ms_cubic-bezier(.33,0,.2,1)] motion-reduce:group-hover:animate-none">
-          <Sail size={8} />
+      <span className="grid size-7 place-items-center overflow-hidden rounded-[7px] bg-primary text-primary-foreground">
+        {/* The box bobs when you touch it. */}
+        <span className="block origin-bottom group-hover:animate-[bob_700ms_cubic-bezier(.33,0,.2,1)] motion-reduce:group-hover:animate-none">
+          <Mark size={17} />
         </span>
       </span>
-      <span className="logo-word text-[15px]">Run on boat</span>
+      <span className="text-[15px]">Launchpad</span>
     </a>
   );
 }

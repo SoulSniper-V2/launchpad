@@ -32,7 +32,7 @@ const HOST_SUFFIX = /^\.[a-z0-9.-]{3,200}$/;
 export function runnerScript(repo: RepoSpec, opts: RunnerOptions = {}): string {
   const hostSuffix = opts.hostSuffix && HOST_SUFFIX.test(opts.hostSuffix) ? opts.hostSuffix : "";
   return `#!/usr/bin/env bash
-# Run on boat launcher. Source: https://github.com/SoulSniper-V2/launchpad
+# Launchpad launcher. Source: https://github.com/SoulSniper-V2/launchpad
 set -uo pipefail
 ROB="$HOME/.run-on-boat"
 mkdir -p "$ROB"

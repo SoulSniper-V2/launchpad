@@ -79,7 +79,7 @@ async function portDomain(token: string, id: string): Promise<string | undefined
   try {
     const p = await api<PublicPort>(token, `${mPath(id)}/ports`, {
       method: "POST",
-      body: { port: probe, name: "Run on boat probe", access: "public" },
+      body: { port: probe, name: "Launchpad probe", access: "public" },
     });
     const host = new URL(p.url).hostname;
     const dot = host.indexOf(".");
@@ -180,7 +180,7 @@ export const instabox: Driver = {
     // deleted within the hour.
     const p = await api<PublicPort>(token, `${mPath(id)}/ports`, {
       method: "POST",
-      body: { port, name: "Run on boat", access: "public" },
+      body: { port, name: "Launchpad", access: "public" },
     });
     return p.url;
   },

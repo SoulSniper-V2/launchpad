@@ -53,10 +53,10 @@ export function ButtonMaker({ origin }: { origin: string }) {
   const runUrl = `${origin}/run?repo=${target.slug}${target.ref ? `&ref=${encodeURIComponent(target.ref)}` : ""}`;
   const badge = `${origin}/badge.svg`;
   const snippets = {
-    Markdown: `[![Run on boat](${badge})](${runUrl})`,
-    HTML: `<a href="${runUrl}"><img src="${badge}" alt="Run on boat" height="32"></a>`,
+    Markdown: `[![Run this repo](${badge})](${runUrl})`,
+    HTML: `<a href="${runUrl}"><img src="${badge}" alt="Run this repo" height="32"></a>`,
     Link: runUrl,
-    Agent: `Add a Run on boat button to this repo's README. Follow ${origin}/skill.md`,
+    Agent: `Add a Launchpad run button to this repo's README. Follow ${origin}/skill.md`,
   } as const;
 
   return (
@@ -76,7 +76,7 @@ export function ButtonMaker({ origin }: { origin: string }) {
               {parsed ? name : "run-on-boat-demo"}
             </p>
             <a href={runUrl.replace(origin, "")} className="mt-4 inline-block transition-[scale] duration-150 active:scale-[0.97]">
-              <img src="/badge.svg" alt="Run on boat" width={140} height={32} className="h-8" />
+              <img src="/badge.svg" alt="Run this repo" width={146} height={32} className="h-8" />
             </a>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               {parsed

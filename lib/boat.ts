@@ -72,7 +72,7 @@ export const boat: Driver = {
       headers: { "Idempotency-Key": `run-on-boat-${launchId}` },
       body: {
         type: size,
-        name: `Run on boat: ${repoSlug(repo)}`.slice(0, 120),
+        name: `Launchpad: ${repoSlug(repo)}`.slice(0, 120),
         ttlSeconds: 3600,
         // The sandbox runs code from a public repo: give it none of the
         // person's secrets, credentials or boat access.
@@ -118,7 +118,7 @@ export const boat: Driver = {
   async host(token, id, port, localOnly) {
     const r = await api<{ url: string }>(token, `${sbPath(id)}/host`, {
       method: "POST",
-      body: { port, localhost: localOnly, title: "Run on boat" },
+      body: { port, localhost: localOnly, title: "Launchpad" },
     });
     return r.url;
   },

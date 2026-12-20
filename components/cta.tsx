@@ -3,14 +3,14 @@
 import { useRef } from "react";
 
 import { CopyButton } from "@/components/button-maker";
-import { BoatButton } from "@/components/hero";
+import { RunButton } from "@/components/hero";
 import { Wake } from "@/components/wake";
 
 // The page ends the way it starts: the button out on the water, its wake behind it.
 export function Cta({ origin, demoRepo }: { origin: string; demoRepo: string }) {
   const boat = useRef<HTMLAnchorElement>(null);
   const text = useRef<HTMLDivElement>(null);
-  const snippet = `[![Run on boat](${origin}/badge.svg)](${origin}/run?repo=owner/repo)`;
+  const snippet = `[![Run this repo](${origin}/badge.svg)](${origin}/run?repo=owner/repo)`;
   return (
     <section className="relative isolate overflow-hidden border-t">
       <Wake boat={boat} clear={text} heading={0.1} reach={0.24} ambient={0.14} intensity={0.85} edge={0.2} pad={32} interactive className="-z-10" />
@@ -25,7 +25,7 @@ export function Cta({ origin, demoRepo }: { origin: string; demoRepo: string }) 
           </div>
         </div>
         <div className="flex justify-end">
-          <BoatButton ref={boat} href={`/run?repo=${demoRepo}`} aria-label="Run on boat: try it with a small demo app" />
+          <RunButton ref={boat} href={`/run?repo=${demoRepo}`} aria-label="Try it with a small demo app" />
         </div>
       </div>
     </section>

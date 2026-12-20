@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="140" height="32" viewBox="0 0 140 32" role="img" aria-label="Run on boat">
-  <title>Run on boat</title>
-  <rect width="140" height="32" rx="6" fill="#2d43c6"/>
-  <rect x="0.5" y="0.5" width="139" height="31" rx="5.5" fill="none" stroke="#000" stroke-opacity=".12"/>
-  <path d="M23 6h2v2h-2zM23 8h4v2h-4zM19 10h2v2h-2zM23 10h6v2h-6zM17 12h4v2h-4zM23 12h8v2h-8zM17 14h4v2h-4zM23 14h10v2h-10zM15 16h6v2h-6zM23 16h10v2h-10zM15 18h6v2h-6zM23 18h12v2h-12zM11 22h24v2h-24zM13 24h20v2h-20z" fill="#fff" shape-rendering="crispEdges"/>
-  <text x="42" y="20.5" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="-0.1">Run on boat</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="32" viewBox="0 0 136 32" role="img" aria-label="Run this repo">
+  <title>Run this repo</title>
+  <rect width="136" height="32" rx="6" fill="#17181c"/>
+  <rect x="0.5" y="0.5" width="135" height="31" rx="5.5" fill="none" stroke="#fff" stroke-opacity=".14"/>
+  <g transform="translate(11 6.5) scale(.79)"><g fill="#fff"><path d="M12 1.5 21 6.25 12 11 3 6.25Z" fill-opacity=".45"/><path d="M3 6.25 12 11v7.25L3 13.5Z" fill-opacity=".75"/><path d="M12 11 21 6.25v7.25L12 18.25Z"/><path d="M0 20h24v2H0zM3 23h18v1H3z" shape-rendering="crispEdges"/></g></g>
+  <text x="38" y="20.5" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="-0.1">Run this repo</text>
 </svg>

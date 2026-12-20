@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useProviderTheme } from "@/components/provider-theme";
 import { DitherShader } from "@/lib/dither";
 import type { DitherShaderProps } from "@/lib/dither";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,71 @@ float wakeRipple(vec2 uv, vec2 res, vec4 r) {
   float front = 4.0 + r.z * 30.0;
   float band = smoothstep(front - 26.0, front - 4.0, d) * (1.0 - smoothstep(front - 1.0, front + 1.0, d));
   return wakeLine((front - d) / 7.0, 7.0, 1.4) * band * r.w * exp(-r.z * 1.4);
+}
+
+float wakeSeg(vec2 p, vec2 b) {
+  float h = clamp(dot(p, b) / dot(b, b), 0.0, 1.0);
+  return length(p - b * h);
+}
+
+// instabox: the same V, made of boxes. The ground is a lattice of hexagons,
+// and each one is a cube seen from its corner: three faces, nine edges.
+// Boxes stand along the wedge's edges and thin out inside and far away.
+float wakeBoxes(vec2 px, vec2 res, vec2 stern, vec2 dir, vec2 nrm, float beam, float t) {
+  float R = wakeLambda * 0.58;
+  vec2 p = px - stern;
+  float q = (0.57735 * p.x - 0.33333 * p.y) / R;
+  float r = (0.66667 * p.y) / R;
+  vec3 c = vec3(q, r, -q - r);
+  vec3 rc = floor(c + 0.5);
+  vec3 dd = abs(rc - c);
+  if (dd.x > dd.y && dd.x > dd.z) rc.x = -rc.y - rc.z;
+  else if (dd.y > dd.z) rc.y = -rc.x - rc.z;
+  vec2 center = R * vec2(1.7320508 * (rc.x + rc.y * 0.5), 1.5 * rc.y);
+  float h = hash21(rc.xy + 17.0);
+  float h2 = hash21(rc.yx * 1.7 + 3.0);
+
+  // Is there a box here?
+  float along = -dot(center, dir);
+  float side = dot(center, nrm);
+  float present = 0.0;
+  float far = 1.0;
+  if (along > R * 0.9) {
+    float s = abs(side) / (0.354 * along + beam * 1.4);
+    float reach = exp(-along / (wakeReach * res.x));
+    float density = (1.0 - step(1.04, s)) * (0.06 + 0.94 * smoothstep(0.6, 0.8, s)) * (0.62 + 0.38 * reach);
+    // Right behind the stern the boxes crowd in, like the churn on water.
+    density = max(density, 0.85 * (1.0 - smoothstep(R * 2.0, R * 7.0, along)) * (1.0 - step(1.0, s * 0.8)));
+    present = step(h, density) * step(along + h2 * 60.0, wakeGrow.x);
+    far = mix(0.55, 1.0, reach);
+  }
+  // A few lone boxes out in the open, low on the page.
+  vec2 cuv = (stern + center) / res;
+  float lone = step(h, 0.05 * wakeAmbient) * (1.0 - step(0.3, cuv.y));
+  if (present < 0.5 && lone > 0.5) { present = 1.0; far = 0.5; }
+  // Whole boxes only: none that the calm patches would cut in half.
+  float room = min(wakeBoxDist(cuv, res, wakeClear, 6.0), min(wakeBoxDist(cuv, res, wakeClear2, 16.0), wakeBoxDist(cuv, res, wakeHull, 6.0)));
+  present *= step(R * 0.95, room);
+  float fadeC = smoothstep(0.0, wakeEdge, cuv.y) * (1.0 - smoothstep(1.0 - wakeEdge * 0.6, 1.0, cuv.y));
+  present *= step(0.5, fadeC);
+  // A box touching the top or bottom edge would be cut; leave it out.
+  present *= step(R * 1.1, (stern.y + center.y)) * step(R * 1.1, res.y - (stern.y + center.y));
+  far *= mix(0.6, 1.0, fadeC);
+  if (present < 0.5) return 0.0;
+
+  // Draw it: unit hexagon, pointy top, shrunk so neighbours keep a gap.
+  float size = R * 0.8;
+  vec2 d = (p - center) / size;
+  float m = max(abs(d.x), max(abs(dot(d, vec2(0.5, 0.866))), abs(dot(d, vec2(-0.5, 0.866)))));
+  if (m > 0.866 + 1.2 / size) return 0.0;
+  float edge = abs(0.866 - m) * size;
+  float inner = min(wakeSeg(d, vec2(0.866, 0.5)), min(wakeSeg(d, vec2(-0.866, 0.5)), wakeSeg(d, vec2(0.0, -1.0)))) * size;
+  float line = 1.0 - smoothstep(0.35, 1.05, min(edge, inner));
+  float faceTone = d.y > abs(d.x) * 0.57735 ? 0.0 : (d.x < 0.0 ? 0.14 : 0.3);
+  // Now and then a box's side lights up: a machine starting.
+  faceTone += 0.4 * step(0.9, fract(t * 0.09 + h2 * 11.0)) * step(0.0, d.x) * step(d.y, abs(d.x) * 0.57735);
+  float inside = 1.0 - step(0.866, m);
+  return max(line, faceTone * inside) * far;
 }
 
 float field(vec2 uv, vec2 res, float t) {
@@ -87,16 +153,24 @@ float field(vec2 uv, vec2 res, float t) {
 
   float touch = max(max(wakeRipple(uv, res, wakeR0), wakeRipple(uv, res, wakeR1)),
                    max(max(wakeRipple(uv, res, wakeR2), wakeRipple(uv, res, wakeR3)), wakeRipple(uv, res, wakeR4)));
-  float tone = max(max(water, wake * wakeIntensity), touch * 0.85);
+  float tone = max(water, wake * wakeIntensity);
+  tone = max(tone, touch * 0.85);
 
   // Calm water under the text and under the boat itself.
   float clearText = smoothstep(0.0, wakeFeather, wakeBoxDist(uv, res, wakeClear, 6.0))
                   * smoothstep(0.0, wakeFeather * 1.4, wakeBoxDist(uv, res, wakeClear2, 16.0));
   float clearBoat = smoothstep(0.0, 6.0, wakeBoxDist(uv, res, wakeHull, 6.0));
-  tone *= clearText * clearBoat;
-
+  float calm = clearText * clearBoat;
   // Fade out at the top and bottom so the sections around start clean.
-  tone *= smoothstep(0.0, wakeEdge, uv.y) * (1.0 - smoothstep(1.0 - wakeEdge * 0.6, 1.0, uv.y));
+  float edges = smoothstep(0.0, wakeEdge, uv.y) * (1.0 - smoothstep(1.0 - wakeEdge * 0.6, 1.0, uv.y));
+  tone *= calm * edges;
+
+  // The boxes keep out of the calm patches and the edges on their own, a
+  // whole box at a time, so none is cut in half.
+  if (wakeMode.x > 0.001) {
+    float boxes = wakeBoxes(px, res, stern, dir, nrm, beam, t) * wakeIntensity;
+    tone = mix(tone, max(boxes, touch * 0.85 * calm * edges), wakeMode.x);
+  }
   return tone;
 }
 `;
@@ -188,6 +262,32 @@ function useLaunch(enabled: boolean) {
     return () => cancelAnimationFrame(raf);
   }, [enabled]);
   return grow.current;
+}
+
+/**
+ * Crossfades between the water (0) and the boxes (1). The pair is changed in
+ * place every frame, like the ripples, so the page doesn't re-render.
+ */
+function useMode(target: number) {
+  const mode = useRef<[number, number]>([target, 0]);
+  const first = useRef(true);
+  useEffect(() => {
+    const m = mode.current;
+    if (first.current || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      first.current = false;
+      m[0] = target;
+      return;
+    }
+    const from = m[0];
+    const start = performance.now();
+    let raf = requestAnimationFrame(function tick(now) {
+      const p = Math.min((now - start) / 700, 1);
+      m[0] = from + (target - from) * (1 - Math.pow(1 - p, 3));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return mode.current;
 }
 
 export type WakeProps = Omit<DitherShaderProps, "field" | "colorField" | "uniforms" | "fallback"> & {
@@ -302,6 +402,7 @@ export function Wake({
   const m = useMeasure(root, boat, clear, clear2, heading, pad);
   const rings = useRipples(root, interactive);
   const grow = useLaunch(launch);
+  const mode = useMode(useProviderTheme() === "instabox" ? 1 : 0);
   return (
     <div ref={root} aria-hidden className={cn("pointer-events-none absolute inset-0", className)}>
       <DitherShader
@@ -325,6 +426,7 @@ export function Wake({
           wakeFeather: 10,
           wakeEdge: edge,
           wakeGrow: grow,
+          wakeMode: mode,
           wakeR0: rings[0],
           wakeR1: rings[1],
           wakeR2: rings[2],

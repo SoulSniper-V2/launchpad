@@ -3,7 +3,8 @@
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { Sail } from "@/components/logo";
+import { Mark } from "@/components/logo";
+import { setProviderTheme } from "@/components/provider-theme";
 import { Wake } from "@/components/wake";
 import { cn } from "@/lib/utils";
 
@@ -139,6 +140,10 @@ export default function LaunchView({ id }: { id: string }) {
   const [owner, name] = (s.repo || "/").split("/");
   const onInstabox = s.provider === "instabox";
   const where = onInstabox ? "instabox" : "boat";
+  // The page takes the look of wherever the sandbox runs.
+  useEffect(() => {
+    setProviderTheme(where);
+  }, [where]);
   const elapsed = useElapsed(s.createdAt, !live && !TERMINAL.has(phase));
   const liveIn = s.liveAt && s.createdAt ? Math.max(1, Math.round((s.liveAt - s.createdAt) / 1000)) : null;
   const shownUrl = s.url ? s.url.replace(/\?_token=.*$/, "") : "";
@@ -227,7 +232,7 @@ export default function LaunchView({ id }: { id: string }) {
                   rel="noreferrer"
                   className="inline-flex h-12 items-center gap-2.5 rounded-md bg-primary px-5 text-[15px] font-medium text-primary-foreground shadow-[0_12px_30px_-12px_color-mix(in_oklch,var(--primary)_70%,transparent)] transition-[filter,scale] duration-150 ease-out hover:brightness-110 active:scale-[0.97]"
                 >
-                  <Sail size={8} /> Open the app
+                  <Mark size={18} /> Open the app
                 </a>
                 <CopyLink text={s.url!} />
               </div>

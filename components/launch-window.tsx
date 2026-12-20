@@ -143,7 +143,10 @@ export function LaunchWindow({ className }: { className?: string }) {
       <div className="flex min-h-[3.75rem] items-center gap-3 px-5 py-3">
         {live ? (
           <>
-            <span className="min-w-0 truncate font-mono text-[13px]">https://swift-otter-9021-3000.on.boat.dev</span>
+            <span className="min-w-0 truncate font-mono text-[13px]">
+              <span className="boat:hidden">https://3000-k7q2xw9fm4.instabox.tech</span>
+              <span className="instabox:hidden">https://swift-otter-9021-3000.on.boat.dev</span>
+            </span>
             <span className="ml-auto inline-flex h-8 shrink-0 items-center rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground">
               Open the app
             </span>

@@ -1,1 +1,1 @@
-Run on boat: let anyone run your repo in one click
+Launchpad: let anyone run your repo in one click

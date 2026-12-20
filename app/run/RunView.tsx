@@ -3,7 +3,8 @@
 import { Star } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { Sail } from "@/components/logo";
+import { Mark } from "@/components/logo";
+import { setProviderTheme, useProviderTheme } from "@/components/provider-theme";
 import { Wake } from "@/components/wake";
 import type { Provider } from "@/lib/config";
 import { cn } from "@/lib/utils";
@@ -100,6 +101,14 @@ export default function RunView({ owner, name, gitRef, pr, providers, provider, 
     }
   }
 
+  // The page's provider (the switch on the home page, or the account you
+  // signed in with) goes first.
+  const theme = useProviderTheme();
+  const ordered = [...providers].sort((a, b) => Number(b === theme) - Number(a === theme));
+  useEffect(() => {
+    if (signedIn && provider) setProviderTheme(provider);
+  }, [signedIn, provider]);
+
   return (
     <section className="relative isolate overflow-hidden">
       <Wake boat={boat} clear={text} heading={0.42} reach={0.7} intensity={0.9} edge={0.12} className="-z-10" />
@@ -163,7 +172,7 @@ export default function RunView({ owner, name, gitRef, pr, providers, provider, 
             <div className="mt-8 border-t pt-6">
               {!configured ? (
                 <p className="leading-relaxed text-muted-foreground">
-                  This deployment isn&rsquo;t connected to boat yet, so sign in is off for now. Check back soon.
+                  This deployment isn&rsquo;t connected to instabox or boat yet, so sign in is off for now. Check back soon.
                 </p>
               ) : signedIn && provider === "instabox" ? (
                 <p className="leading-relaxed text-muted-foreground">
@@ -201,10 +210,10 @@ export default function RunView({ owner, name, gitRef, pr, providers, provider, 
               ) : providers.includes("instabox") && providers.includes("boat") ? (
                 <p className="leading-relaxed text-muted-foreground">
                   Sign in to run it in a sandbox on your own account: on{" "}
-                  <a className="text-foreground underline underline-offset-4" href="https://boat.dev">boat</a>, where a small
-                  one costs about $0.018 an hour, or on{" "}
                   <a className="text-foreground underline underline-offset-4" href="https://instabox.sh">instabox</a>, whose
-                  free plan runs one at no cost. Either way it stops by itself after an hour.
+                  free plan runs one at no cost, or on{" "}
+                  <a className="text-foreground underline underline-offset-4" href="https://boat.dev">boat</a>, where a small
+                  one costs about $0.018 an hour. Either way it stops by itself after an hour.
                 </p>
               ) : providers.includes("instabox") ? (
                 <p className="leading-relaxed text-muted-foreground">
@@ -223,21 +232,21 @@ export default function RunView({ owner, name, gitRef, pr, providers, provider, 
           <div className="mt-7 flex flex-row-reverse flex-wrap items-center justify-start gap-x-5 gap-y-3 md:flex-row">
               {!configured ? (
                 <span ref={boat as React.RefObject<HTMLSpanElement>} aria-disabled className={cn(boatBtn, "cursor-not-allowed opacity-60 hover:brightness-100")}>
-                  <Sail size={8} />
-                  Sign in with boat
+                  <Mark size={18} />
+                  Sign in
                 </span>
               ) : signedIn ? (
                 <button ref={boat as React.RefObject<HTMLButtonElement>} className={boatBtn} onClick={launch} disabled={busy}>
-                  <Sail size={8} />
+                  <Mark size={18} />
                   {busy ? "Starting a sandbox…" : pr ? "Run this PR" : "Launch in my sandbox"}
                 </button>
               ) : (
                 <>
-                  <a ref={boat as React.RefObject<HTMLAnchorElement>} className={boatBtn} href={signIn(providers[0], next)}>
-                    <Sail size={8} />
-                    Sign in with {providers[0]}
+                  <a ref={boat as React.RefObject<HTMLAnchorElement>} className={boatBtn} href={signIn(ordered[0], next)}>
+                    <Mark size={18} />
+                    Sign in with {ordered[0]}
                   </a>
-                  {providers.slice(1).map((p) => (
+                  {ordered.slice(1).map((p) => (
                     <a key={p} className={outlineBtn} href={signIn(p, next)}>
                       Sign in with {p}
                     </a>
@@ -266,7 +275,7 @@ export default function RunView({ owner, name, gitRef, pr, providers, provider, 
               {error.message}{" "}
               {error.actionUrl && (
                 <a className="font-medium underline underline-offset-4" href={error.actionUrl} target="_blank" rel="noreferrer">
-                  {error.actionLabel || "Open boat"}
+                  {error.actionLabel || "Open your dashboard"}
                 </a>
               )}
             </div>

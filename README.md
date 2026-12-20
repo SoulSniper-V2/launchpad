@@ -2,20 +2,20 @@
 
 <img src="public/icon.svg" width="56" height="56" alt="">
 
-# Run on boat
+# Launchpad
 
 **A one-click run button for READMEs and pull requests.**<br>
 Whoever clicks it gets your repo, or the exact commit of a PR, running live on a URL,<br>
-in a sandbox on their own [boat](https://boat.dev) or [instabox](https://instabox.sh) account.
+in a sandbox on their own [instabox](https://instabox.sh) or [boat](https://boat.dev) account.
 
-[![Run on boat](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=SoulSniper-V2/run-on-boat-demo)&nbsp;
+[![Run this repo](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=SoulSniper-V2/run-on-boat-demo)&nbsp;
 [![Try this PR](https://run-on-boat.vercel.app/badge-pr.svg)](https://run-on-boat.vercel.app/run?repo=SoulSniper-V2/run-on-boat-demo&pr=1&sha=4b0429cda86563214e01afeeb90cdcb87a0a48d9)
 
 [Website](https://run-on-boat.vercel.app) · [Make a button](https://run-on-boat.vercel.app/#button) · [Try this PR](#try-this-pr) · [For coding agents](https://run-on-boat.vercel.app/skill.md)
 
 <br>
 
-<a href="https://run-on-boat.vercel.app"><img src=".github/assets/hero.png" alt="Run on boat: let anyone run your repo in one click" width="900"></a>
+<a href="https://run-on-boat.vercel.app"><img src=".github/assets/hero.png" alt="Launchpad: let anyone run your repo in one click" width="900"></a>
 
 </div>
 
@@ -24,12 +24,12 @@ in a sandbox on their own [boat](https://boat.dev) or [instabox](https://instabo
 ## Add the button
 
 ```md
-[![Run on boat](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=OWNER/REPO)
+[![Run this repo](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=OWNER/REPO)
 ```
 
 Add `&ref=branch-or-tag` to pin a branch or tag, or `&sha=<commit>` to pin an exact commit. The [website](https://run-on-boat.vercel.app/#button) builds the snippet for you.
 
-Or ask a coding agent: paste `Add a Run on boat button to this repo's README. Follow https://run-on-boat.vercel.app/skill.md` into Claude Code, Codex or boat's own agent. [skill.md](public/skill.md) tells it how to add the button and check the repo will start.
+Or ask a coding agent: paste `Add a Launchpad run button to this repo's README. Follow https://run-on-boat.vercel.app/skill.md` into Claude Code, Codex or boat's own agent. [skill.md](public/skill.md) tells it how to add the button and check the repo will start.
 
 ## Try this PR
 
@@ -145,4 +145,4 @@ npm run build
 
 ## License
 
-MIT. Built by [@be_arsh](https://x.com/be_arsh) ([SoulSniper-V2](https://github.com/SoulSniper-V2)). An independent project, not made by boat or instabox.
+MIT. Built by [@be_arsh](https://x.com/be_arsh) ([SoulSniper-V2](https://github.com/SoulSniper-V2)). An independent project, not made by instabox or boat.

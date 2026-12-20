@@ -33,7 +33,7 @@ jobs:
               "<!-- try-this-pr -->",
               badge,
               "",
-              \`Runs \\\`\${sha.slice(0, 7)}\\\` in a fresh sandbox on your own boat or instabox account, live in about a minute. Nothing to check out.\`,
+              \`Runs \\\`\${sha.slice(0, 7)}\\\` in a fresh sandbox on your own instabox or boat account, live in about a minute. Nothing to check out.\`,
             ].join("\\n");
             await core.summary.addRaw(body).write();
             try {

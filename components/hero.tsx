@@ -3,14 +3,19 @@
 import { ArrowDown } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 
-import { Sail } from "@/components/logo";
+import { Mark } from "@/components/logo";
+import { ProviderSwitch } from "@/components/provider-theme";
 import { Wake } from "@/components/wake";
 import { cn } from "@/lib/utils";
 
 const H1 = "Let anyone run your repo in one click.";
 
-/** The README button itself, at page size. */
-export function BoatButton({
+/**
+ * The README button itself, at page size. It says whichever provider the
+ * page is set to; both labels are rendered and CSS picks one, so there's no
+ * flash before hydration.
+ */
+export function RunButton({
   size = "md",
   className,
   ...props
@@ -18,15 +23,18 @@ export function BoatButton({
   return (
     <a
       className={cn(
-        "inline-flex shrink-0 items-center rounded-[10px] bg-primary font-semibold tracking-[-0.01em] whitespace-nowrap text-primary-foreground outline-offset-4 transition-[translate,scale,filter] duration-200 ease-out hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none",
+        "inline-flex shrink-0 items-center rounded-[calc(var(--radius)+4px)] bg-primary font-semibold tracking-[-0.01em] whitespace-nowrap text-primary-foreground outline-offset-4 transition-[translate,scale,filter] duration-200 ease-out hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none",
         "shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_14px_32px_-14px_color-mix(in_oklch,var(--primary)_75%,transparent)]",
         size === "lg" ? "h-14 gap-3 px-6 text-[20px] md:h-16 md:px-7 md:text-[23px]" : "h-11 gap-2.5 px-5 text-[15px]",
         className,
       )}
       {...props}
     >
-      <Sail size={size === "lg" ? 14 : 9} />
-      Run on boat
+      <Mark size={size === "lg" ? 26 : 18} />
+      <span>
+        Run on <span className="boat:hidden">instabox</span>
+        <span className="instabox:hidden">boat</span>
+      </span>
     </a>
   );
 }
@@ -74,7 +82,7 @@ export function Hero({ demoRepo }: { demoRepo: string }) {
             ))}
           </h1>
           <p className="rise mt-7 max-w-[32rem] text-[17px] leading-relaxed text-muted-foreground [--d:320ms]">
-            Put the button in your README. Whoever clicks it signs in with boat or instabox, and your repo is cloned,
+            Put the button in your README. Whoever clicks it signs in with instabox or boat, and your repo is cloned,
             started and served on a live URL, in a sandbox on their own account.
           </p>
           <div className="rise mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 [--d:400ms]">
@@ -85,12 +93,13 @@ export function Hero({ demoRepo }: { demoRepo: string }) {
               Get the button
               <ArrowDown className="size-4" strokeWidth={1.75} />
             </a>
-            <span className="text-[15px] text-muted-foreground">Free for you. Whoever clicks pays a cent or two, or nothing on instabox.</span>
+            <span className="text-[15px] text-muted-foreground">Free for you, and free for them on instabox.</span>
           </div>
         </div>
 
-        <div className="sharpen flex justify-end [--d:520ms] [--rise:16px] md:items-end md:pb-1">
-          <BoatButton ref={boat} href={`/run?repo=${demoRepo}`} size="lg" aria-label="Run on boat: try it with a small demo app" />
+        <div className="sharpen flex flex-col items-end justify-end gap-4 [--d:520ms] [--rise:16px] md:pb-1">
+          <ProviderSwitch label="Which sandbox the button uses" />
+          <RunButton ref={boat} href={`/run?repo=${demoRepo}`} size="lg" aria-label="Try it with a small demo app" />
         </div>
       </div>
     </section>

@@ -24,11 +24,11 @@ export function PrSection({ origin, demoRepo }: { origin: string; demoRepo: stri
             </div>
             <div className="px-4 py-4">
               <a href={`/run?repo=${demoRepo}`} aria-label="Try this PR (opens the demo)">
-                <img src="/badge-pr.svg" alt="Try this PR" width={136} height={32} />
+                <img src="/badge-pr.svg" alt="Try this PR" width={122} height={32} />
               </a>
               <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
                 Runs <code className="rounded bg-muted px-1 py-0.5 font-mono text-[12.5px] text-foreground">{sha}</code> in a fresh
-                sandbox on your own boat or instabox account, live in about a minute. Nothing to check out.
+                sandbox on your own instabox or boat account, live in about a minute. Nothing to check out.
               </p>
             </div>
           </div>

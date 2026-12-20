@@ -31,6 +31,28 @@ function Heading({ title, children }: { title: React.ReactNode; children: React.
   );
 }
 
+function Request({ url, redirect, scopes }: { url: string; redirect: string; scopes: readonly string[] }) {
+  return (
+    <pre className="mt-5 overflow-x-auto font-mono text-[13.5px] leading-[1.9] text-white/90">
+      <span className="text-white/50">GET</span> {url}
+      {"\n"}
+      {"  "}response_type=code{"\n"}
+      {"  "}redirect_uri={redirect}
+      {"\n"}
+      {"  "}code_challenge_method=S256{"\n"}
+      {"  "}scope=
+      {scopes.map((sc, i) => (
+        <span key={sc}>
+          {i === 0 ? "" : "        "}
+          <span className="text-[oklch(0.8_0.11_258)] instabox:text-white">{sc.padEnd(19)}</span>
+          <span className="text-white/40"># {WHY[sc]}</span>
+          {"\n"}
+        </span>
+      ))}
+    </pre>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -91,51 +113,34 @@ export default function Home() {
           <div>
             <h2 className={h2}>It runs on their account, not yours.</h2>
             <p className="mt-5 max-w-sm text-[17px] leading-relaxed text-muted-foreground">
-              The person who clicks pays: $0.018 an hour for a small boat sandbox, billed by the second, or nothing on
-              instabox&rsquo;s free plan. Either way it stops itself after an hour.
+              The person who clicks pays, if anything: nothing on instabox&rsquo;s free plan, or $0.018 an hour for a
+              small boat sandbox, billed by the second. Either way it stops itself after an hour.
             </p>
             <p className="mt-4 max-w-sm text-[17px] leading-relaxed text-muted-foreground">
               Their sign-in stays encrypted on this server and never reaches a URL, a log or the browser.
             </p>
           </div>
 
-          <div className="min-w-0 rounded-2xl bg-[oklch(0.2_0.05_266)] p-6 text-white shadow-[0_30px_60px_-34px_oklch(0.2_0.1_266/0.7)] md:p-8 dark:bg-card dark:shadow-[0_0_0_1px_var(--border)]">
-            <p className="text-[15px] text-white/60">What clicking the button asks boat for</p>
-            <pre className="mt-5 overflow-x-auto font-mono text-[13.5px] leading-[1.9] text-white/90">
-              <span className="text-white/50">GET</span> boat.dev/api/boat/oauth2/authorize{"\n"}
-              {"  "}response_type=code{"\n"}
-              {"  "}redirect_uri=run-on-boat.vercel.app/auth/callback{"\n"}
-              {"  "}code_challenge_method=S256{"\n"}
-              {"  "}scope=
-              {BOAT_SCOPES.map((sc, i) => (
-                <span key={sc}>
-                  {i === 0 ? "" : "        "}
-                  <span className="text-[oklch(0.8_0.11_258)]">{sc.padEnd(19)}</span>
-                  <span className="text-white/40"># {WHY[sc]}</span>
-                  {"\n"}
-                </span>
-              ))}
-            </pre>
-            <p className="mt-5 text-[15px] leading-relaxed text-white/60">
-              Nothing for their secrets, their other sandboxes or their agents. They can disconnect it any time; boat
-              lists it as Launchpad.
-            </p>
-            <div className="mt-7 border-t border-white/10 pt-6">
-              <p className="text-[15px] text-white/60">Or, signing in with instabox</p>
-              <pre className="mt-4 overflow-x-auto font-mono text-[13.5px] leading-[1.9] text-white/90">
-                {"  "}scope=
-                {INSTABOX_SCOPES.map((sc, i) => (
-                  <span key={sc}>
-                    {i === 0 ? "" : "        "}
-                    <span className="text-[oklch(0.8_0.11_258)]">{sc.padEnd(19)}</span>
-                    <span className="text-white/40"># {WHY[sc]}</span>
-                    {"\n"}
-                  </span>
-                ))}
-              </pre>
-              <p className="mt-4 text-[15px] leading-relaxed text-white/60">
-                instabox&rsquo;s scopes are broader, so the limits live in the sandbox instead: none of their secrets go
-                in, and it is deleted after an hour.
+          {/* The panel shows the request for whichever provider the page is set to. */}
+          <div className="min-w-0 rounded-2xl bg-[oklch(0.2_0.05_266)] p-6 text-white shadow-[0_30px_60px_-34px_oklch(0.2_0.1_266/0.7)] instabox:bg-[oklch(0.18_0_0)] instabox:shadow-[0_30px_60px_-34px_oklch(0_0_0/0.6)] md:p-8 dark:bg-card dark:shadow-[0_0_0_1px_var(--border)]">
+            <div className="boat:hidden">
+              <p className="text-[15px] text-white/60">What clicking the button asks instabox for</p>
+              <Request
+                url="api.instabox.sh/oauth/authorize"
+                redirect="run-on-boat.vercel.app/auth/instabox/callback"
+                scopes={INSTABOX_SCOPES}
+              />
+              <p className="mt-5 text-[15px] leading-relaxed text-white/60">
+                instabox&rsquo;s scopes are broad, so the limits live in the sandbox instead: none of their secrets or
+                vault go in, and it is deleted after an hour. instabox lists it as Launchpad.
+              </p>
+            </div>
+            <div className="instabox:hidden">
+              <p className="text-[15px] text-white/60">What clicking the button asks boat for</p>
+              <Request url="boat.dev/api/boat/oauth2/authorize" redirect="run-on-boat.vercel.app/auth/callback" scopes={BOAT_SCOPES} />
+              <p className="mt-5 text-[15px] leading-relaxed text-white/60">
+                Nothing for their secrets, their other sandboxes or their agents. They can disconnect it any time; boat
+                lists it as Launchpad.
               </p>
             </div>
           </div>

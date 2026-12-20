@@ -1,12 +1,12 @@
 ---
-name: add-run-on-boat-button
-description: Add a "Run on boat" button to a public GitHub repo's README, so anyone can run the repo in a sandbox of their own (boat or instabox) with one click.
+name: add-launchpad-button
+description: Add a Launchpad "Run this repo" button to a public GitHub repo's README, so anyone can run the repo in a sandbox of their own (instabox or boat) with one click.
 ---
 
-# Add a Run on boat button
+# Add a Launchpad button
 
-Run on boat (https://run-on-boat.vercel.app) launches a public GitHub repo in a
-sandbox on the visitor's own boat or instabox account and gives them a live URL. Your job is
+Launchpad (https://run-on-boat.vercel.app) launches a public GitHub repo in a
+sandbox on the visitor's own instabox or boat account and gives them a live URL. Your job is
 to add its button to this repo's README, and to make sure the repo will start.
 
 ## 1. Find the repo
@@ -21,7 +21,7 @@ Put this near the top of `README.md`, under the title and any existing badges.
 Replace `owner/name`; keep everything else as it is.
 
 ```markdown
-[![Run on boat](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=owner/name)
+[![Run this repo](https://run-on-boat.vercel.app/badge.svg)](https://run-on-boat.vercel.app/run?repo=owner/name)
 ```
 
 To pin a branch or tag, add `&ref=<branch-or-tag>` to the link.
